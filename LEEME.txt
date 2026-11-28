@@ -1,0 +1,44 @@
+LIZZY - Chatbot de orientación ciudadana sobre la ANT (Ecuador)
+================================================================
+
+LIZZY funciona de forma independiente, en cualquier computadora, sin cuenta de Claude.
+
+1) USO SIMPLE (sin instalar nada, funciona sin internet)
+   - Abre el archivo index.html con doble clic (Chrome, Edge, Firefox o Safari).
+   - LIZZY responde con su guía de 16 temas: licencias y puntos, multas y
+     recursos, y trámites y operadoras. Entiende preguntas escritas con
+     palabras propias y tolera errores de tipeo.
+   - También puedes copiar index.html a una memoria USB o subirlo a cualquier
+     hosting web; funciona igual.
+
+2) USO CON IA (opcional, para preguntas abiertas o casos particulares)
+   Requisitos: Python 3.10 o superior, conexión a internet y una clave de API
+   de Claude (se obtiene en https://platform.claude.com; tiene costo por uso).
+
+   a. Crea un archivo llamado clave_api.txt en esta carpeta y pega dentro
+      solo tu clave (empieza con sk-ant-). Mira clave_api.ejemplo.txt.
+   b. Windows: doble clic en iniciar-windows.bat
+      Mac o Linux: ejecuta ./iniciar-mac-linux.sh en una terminal
+   c. Se abre el navegador en http://localhost:8000 y arriba a la derecha
+      aparece "GUÍA + IA". Deja la ventana negra abierta mientras lo usas.
+
+   Si no hay clave o falla la conexión, LIZZY sigue funcionando con la guía.
+
+   Opciones avanzadas (variables de entorno):
+   - LIZZY_PORT=8080          cambia el puerto
+   - LIZZY_HOST=0.0.0.0       permite abrirlo desde otros equipos de la red
+   - LIZZY_MODEL=...          cambia el modelo de Claude (por defecto claude-opus-5-5)
+
+   IMPORTANTE: clave_api.txt es privada. No la compartas ni la subas a internet.
+   Si publicas LIZZY con IA para el público, cada consulta se cobra a tu clave.
+
+3) ACTUALIZAR EL CONTENIDO
+   - Las fichas están dentro de index.html, en la lista "KB" del script.
+   - Después de editarlas, actualiza lizzy_prompt.txt (las instrucciones que
+     recibe la IA) para que la IA use la misma información.
+   - Revisa los valores cada enero: las multas dependen del salario básico
+     (SBU 2026 = $482) y las tarifas de la ANT pueden cambiar.
+
+AVISO: LIZZY no es un canal oficial de la Agencia Nacional de Tránsito.
+La información es orientativa; confirma requisitos y valores en ant.gob.ec
+o gob.ec antes de hacer un trámite.

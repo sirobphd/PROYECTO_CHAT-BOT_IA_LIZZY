@@ -1,0 +1,4 @@
+clave_api.txt
+.env
+__pycache__/
+*.pyc

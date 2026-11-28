@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<title>LIZZY Tránsito Ecuador</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Overpass:wght@600;800&family=Overpass+Mono:wght@500&display=swap">
+<style>
+/* Layout: señalética vial. Panel de temas a la izquierda, conversación a la derecha; en teléfono, temas plegables sobre el chat. */
+:root{
+  --bg:#f3f4f1; --surface:#ffffff; --surface-2:#e9ebe6; --fg:#1d2321; --muted:#5b6560;
+  --line:#d3d7d0; --accent:#f2b705; --accent-ink:#1d2321; --road:#27302d; --road-ink:#f3f4f1;
+  --info:#1f5f8b; --ok:#2f7d4f; --warn:#a6491b; --user:#27302d; --user-ink:#f3f4f1;
+  --f-display:"Overpass","Arial Narrow",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",Roboto,Arial,sans-serif;
+  --f-mono:"Overpass Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141917; --surface:#1d2421; --surface-2:#252e2a; --fg:#e8ebe6; --muted:#9aa59f;
+  --line:#34403b; --accent:#f5c42c; --accent-ink:#141917; --road:#0e1210; --road-ink:#e8ebe6;
+  --info:#7db8e0; --ok:#78c495; --warn:#f0a070; --user:#3a4742; --user-ink:#f3f4f1; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --surface:#1d2421; --surface-2:#252e2a; --fg:#e8ebe6; --muted:#9aa59f;
+  --line:#34403b; --accent:#f5c42c; --accent-ink:#141917; --road:#0e1210; --road-ink:#e8ebe6;
+  --info:#7db8e0; --ok:#78c495; --warn:#f0a070; --user:#3a4742; --user-ink:#f3f4f1; color-scheme:dark}
+
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--road)}
+a{color:var(--info)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--road);color:var(--road-ink);
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  border-bottom:4px solid var(--accent)}
+.top-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px}
+@media (max-width:520px){.brand small{font-size:12px;line-height:1.3}.mode{font-size:10.5px;padding:2px 8px}.sign{width:32px;height:32px}}
+.sign{width:40px;height:40px;flex:none;background:var(--accent);color:var(--accent-ink);border-radius:6px;transform:rotate(45deg);display:grid;place-items:center}
+.sign span{transform:rotate(-45deg);font-family:var(--f-display);font-weight:800;font-size:20px}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand b{font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:.06em;line-height:1.1}
+.brand small{color:var(--road-ink);opacity:.78;font-size:13px}
+.mode{margin-left:auto;font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;border:1px solid currentColor;border-radius:999px;padding:3px 10px;opacity:.85}
+.mode.on{color:var(--accent);opacity:1}
+
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;
+  padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (max-width:880px){.wrap{grid-template-columns:minmax(0,1fr);gap:12px;padding-block:12px}}
+
+/* Temas */
+.topics{align-self:start;position:sticky;top:calc(env(safe-area-inset-top,0px) + 84px);display:flex;flex-direction:column;gap:12px}
+@media (max-width:880px){.topics{position:static}}
+.topics details{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.topics summary{cursor:pointer;list-style:none;padding:12px 14px;display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:800;font-size:15px;letter-spacing:.02em}
+.topics summary::-webkit-details-marker{display:none}
+.topics summary::after{content:"+";margin-left:auto;font-family:var(--f-mono);color:var(--muted)}
+.topics details[open] summary::after{content:"–"}
+.tag{font-family:var(--f-mono);font-size:11px;padding:2px 6px;border-radius:4px;background:var(--accent);color:var(--accent-ink)}
+.topics ul{list-style:none;margin:0;padding:0 8px 10px;display:flex;flex-direction:column;gap:2px}
+.topics button{all:unset;cursor:pointer;display:block;padding:7px 8px;border-radius:6px;font-size:14.5px;line-height:1.35}
+.topics button:hover{background:var(--surface-2)}
+.topics button:focus-visible{outline:3px solid var(--accent)}
+.legal{font-size:13px;color:var(--muted);padding:0 4px}
+
+/* Chat */
+.chat{display:flex;flex-direction:column;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;min-height:70vh}
+.log{flex:1;display:flex;flex-direction:column;gap:16px;padding:20px;overflow-y:auto}
+@media (max-width:880px){.log{padding:14px}}
+.msg{display:flex;gap:10px;max-width:100%;min-width:0}
+.msg.user{justify-content:flex-end}
+.ava{width:30px;height:30px;flex:none;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:14px}
+.bubble{min-width:0;max-width:min(720px,100%);overflow-wrap:anywhere}
+.msg.bot .bubble{background:var(--surface-2);border-radius:4px 12px 12px 12px;padding:14px 16px}
+.msg.user .bubble{background:var(--user);color:var(--user-ink);border-radius:12px 4px 12px 12px;padding:10px 14px;max-width:min(560px,85%)}
+.bubble h3{font-family:var(--f-display);font-weight:800;font-size:18px;margin:0 0 6px;text-wrap:balance}
+.bubble p{margin:0 0 8px}
+.bubble ul,.bubble ol{margin:0 0 8px;padding-left:20px}
+.bubble li{margin:2px 0}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13.5px}
+.fact b{display:block;font-family:var(--f-mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.note{border-left:4px solid var(--warn);padding:6px 10px;background:var(--surface);border-radius:0 6px 6px 0;font-size:14px;margin:8px 0}
+.tbl{overflow-x:auto;margin:6px 0 10px}
+table{border-collapse:collapse;font-size:14px;min-width:420px;width:100%;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{white-space:nowrap;font-family:var(--f-display);font-weight:800;font-size:13px;background:var(--surface-2)}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.src{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted)}
+.src a{margin-right:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{all:unset;cursor:pointer;font-size:13.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);line-height:1.3}
+.chip:hover{border-color:var(--accent)}
+.chip:focus-visible{outline:3px solid var(--accent)}
+.chip.ai{border-style:dashed}
+.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+@media (max-width:640px){.cats{grid-template-columns:minmax(0,1fr)}}
+.cat{all:unset;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:8px;padding:10px 12px}
+.cat:hover{border-color:var(--accent)}
+.cat:focus-visible{outline:3px solid var(--accent)}
+.cat b{font-family:var(--f-display);font-weight:800;display:block;margin-bottom:2px}
+.cat span{font-size:13.5px;color:var(--muted)}
+.meter{display:flex;gap:2px;margin:6px 0 4px}
+.meter i{flex:1;height:10px;background:var(--ok);border-radius:2px}
+.meter i.lost{background:var(--line)}
+.thinking{color:var(--muted);font-style:italic}
+
+.bar{border-top:1px solid var(--line);padding:12px;display:flex;gap:8px;align-items:flex-end}
+.bar textarea{flex:1;min-width:0;resize:none;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-height:140px}
+.bar button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--accent);color:var(--accent-ink)}
+.bar button.stop{background:var(--surface-2);color:var(--fg)}
+.bar button:disabled{opacity:.5;cursor:default}
+.foot{font-size:12.5px;color:var(--muted);padding:0 14px 12px}
+@media (prefers-reduced-motion:no-preference){.msg{animation:in .18s ease-out}@keyframes in{from{transform:translateY(4px);opacity:.4}to{transform:none;opacity:1}}}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="sign" aria-hidden="true"><span>L</span></div>
+    <div class="brand"><b>LIZZY</b><small>Orientación sobre licencias, multas y trámites de tránsito en Ecuador</small></div>
+    <span class="mode" id="mode" title="Modo de respuesta">Guía de temas</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside class="topics" id="topics" aria-label="Temas"></aside>
+  <main class="chat">
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="bar" id="form" role="form">
+      <label for="q" class="sr" hidden>Tu pregunta</label>
+      <textarea id="q" rows="1" placeholder="Escribe tu pregunta, por ejemplo: ¿cuánto cuesta renovar la licencia?" aria-label="Tu pregunta"></textarea>
+      <button type="button" id="send">Enviar</button>
+    </div>
+    <div class="foot">LIZZY no es un canal oficial de la Agencia Nacional de Tránsito. La información es orientativa; confirma requisitos y valores en ant.gob.ec o gob.ec antes de hacer un trámite.</div>
+  </main>
+</div>
+
+<script>
+"use strict";
+const SBU = 482; // Salario básico unificado 2026 (USD)
+const S = {
+  gobRenovB:{l:"gob.ec · Renovación licencia tipo A, B y F",u:"https://www.gob.ec/ant/tramites/renovacion-licencia-conducir-no-profesional-tipo-b-f"},
+  gobRenovP:{l:"gob.ec · Renovación licencia profesional",u:"https://www.gob.ec/ant/tramites/renovacion-licencia-conducir-profesional-tipo-a1-c-c1-d-g"},
+  gobPrimera:{l:"gob.ec · Licencia por primera vez tipo B",u:"https://www.gob.ec/ant/tramites/emision-licencia-conducir-primera-vez-no-profesional-tipo-b"},
+  gobCanje:{l:"gob.ec · Canje de licencia extranjera",u:"https://www.gob.ec/ant/tramites/canje-licencia-conducir-extranjera-ecuatoriana"},
+  gobPermisoInt:{l:"gob.ec · Permiso internacional de conducir",u:"https://www.gob.ec/ant/tramites/emision-permiso-internacional-conductores"},
+  gobCentroPuntos:{l:"gob.ec · Centros de recuperación de puntos",u:"https://www.gob.ec/ant/tramites/autorizacion-matricula-inicio-clases-centros-recuperacion-puntos-conductores-profesionales-no-profesionales"},
+  gobCPHab:{l:"gob.ec · Habilitación vehicular cuenta propia",u:"https://www.gob.ec/ant/tramites/habilitacion-vehicular-transporte-cuenta-propia-personas"},
+  gobCPAut:{l:"gob.ec · Autorización de operación cuenta propia",u:"https://www.gob.ec/ant/tramites/autorizacion-operacion-servicio-transporte-cuenta-propia-nacional"},
+  gobCPRen:{l:"gob.ec · Renovación autorización cuenta propia",u:"https://www.gob.ec/ant/tramites/renovacion-autorizacion-operacion-servicio-transporte-cuenta-propia-nacional"},
+  gobHabInter:{l:"gob.ec · Habilitación vehículo intra/interprovincial",u:"https://www.gob.ec/ant/tramites/solicitud-habilitacion-vehiculo-operadora-transporte-intraprovincial-interprovincial"},
+  gobJuridica:{l:"gob.ec · Consultas jurídicas a la ANT",u:"https://www.gob.ec/ant/tramites/atencion-consultas-juridicas-servicios-presta-ant"},
+  gobInfo:{l:"gob.ec · Acceso a información pública ANT",u:"https://www.gob.ec/ant/tramites/atencion-solicitud-acceso-informacion-publica-materia-transporte-terrestre-transito-seguridad-vial"},
+  gobANT:{l:"gob.ec · Catálogo de trámites ANT",u:"https://www.gob.ec/ant"},
+  ant:{l:"ant.gob.ec · Sitio oficial ANT",u:"https://www.ant.gob.ec/"},
+  vistazoLic:{l:"Vistazo · Licencias 2026 (jul. 2026)",u:"https://www.vistazo.com/servicios/2026-07-13-licencias-conducir-ecuador-2026-costos-requisitos-paso-paso-renovarla-EA11110664"},
+  vistazoPts:{l:"Vistazo · Consultar y recuperar puntos (may. 2026)",u:"https://www.vistazo.com/actualidad/2026-05-08-licencia-conducir-como-consultar-puntos-que-pasos-seguir-para-recuperarlos-AL10933641"},
+  comercioPts:{l:"El Comercio · Licencia suspendida y puntos",u:"https://www.elcomercio.com/actualidad/ecuador/suspendieron-licencia-conducir-recuperar-puntos/"},
+  universoMultas:{l:"El Universo · Multas 2026 con SBU de $482",u:"https://www.eluniverso.com/noticias/economia/multas-transito-salario-basico-2026-ecuador-2025-nota/"},
+  universoApelar:{l:"El Universo · Cuándo se puede impugnar una multa",u:"https://www.eluniverso.com/noticias/ecuador/cuando-se-puede-apelar-a-una-multa-de-transito-nota/"},
+  teleMultas:{l:"Teleamazonas · Multas 2026 y formas de pago",u:"https://www.teleamazonas.com/actualidad/noticias/quito/multas-transito-ecuador-2026-valores-actualizados-pagarlas-113652/"}
+};
+
+const CATS = {
+  lic:{name:"Licencias y puntos",tag:"LIC",desc:"Obtener, renovar, canjear, puntos e infracciones"},
+  mul:{name:"Multas y recursos",tag:"MUL",desc:"Valores, impugnaciones, apelaciones y consultas jurídicas"},
+  tra:{name:"Trámites y operadoras",tag:"TRA",desc:"Turnos, cuenta propia, operadoras y ANTEscucha"}
+};
+
+const money = n => "$" + n.toLocaleString("es-EC",{minimumFractionDigits:2,maximumFractionDigits:2});
+
+const CLASES = [
+  ["1ª",100,10,"Conducir sin haber obtenido licencia; faltar de obra a la autoridad o agente. Puede incluir 3 días de privación de libertad."],
+  ["2ª",50,9,"Conducir con licencia caducada, entre otras."],
+  ["3ª",40,7.5,"Varias faltas de seguridad y documentación del vehículo."],
+  ["4ª",30,6,"Pasarse el semáforo en rojo; exceso de velocidad (rango moderado); circular sin placas."],
+  ["5ª",15,4.5,"No usar el cinturón de seguridad, entre otras."],
+  ["6ª",10,3,"Usar el celular mientras conduce; no portar la licencia; estacionar en lugar prohibido."],
+  ["7ª",5,1.5,"Faltas leves de circulación y señalización."]
+];
+const tablaClases = () => `<div class="tbl"><table><thead><tr><th>Clase</th><th>% del SBU</th><th>Multa 2026</th><th>Puntos</th><th>Ejemplos</th></tr></thead><tbody>${
+  CLASES.map(c=>`<tr><td class="n">${c[0]}</td><td class="n">${c[1]}%</td><td class="n">${money(SBU*c[1]/100)}</td><td class="n">−${String(c[2]).replace(".",",")}</td><td>${c[3]}</td></tr>`).join("")
+}</tbody></table></div>`;
+
+const meter = (left) => `<div class="meter" aria-label="${left} de 30 puntos">${Array.from({length:30},(_,i)=>`<i class="${i<left?"":"lost"}"></i>`).join("")}</div>`;
+
+/* ===== Base de conocimiento ===== */
+const KB = [
+/* ---------- LICENCIAS Y PUNTOS ---------- */
+{id:"lic-primera",cat:"lic",t:"Sacar la licencia por primera vez",
+ k:["primera vez","sacar licencia","obtener licencia","obtener la licencia","nueva licencia","licencia nueva","quiero manejar","tipo b","licencia b","permiso de aprendizaje","escuela de conduccion","psicosensometrico"],
+ h:`<p>Para la licencia <b>no profesional tipo A (motos) o B (autos)</b> necesitas ser mayor de 18 años y presentar en la agencia:</p>
+<ul><li>Título de conductor no profesional de una escuela de conducción autorizada y permiso de aprendizaje.</li>
+<li>Examen psicosensométrico aprobado (vale 60 días).</li>
+<li>Cédula y certificado de votación vigentes (exentos: extranjeros, personas con discapacidad y adultos mayores).</li>
+<li>Certificado de tipo de sangre de la Cruz Roja Ecuatoriana.</li>
+<li>Comprobante de pago y turno impreso.</li></ul>
+<div class="facts"><div class="fact">Valor tipo A o B<b>$68,00 + comisión</b></div><div class="fact">Vigencia<b>5 años</b></div><div class="fact">Puntos iniciales<b>30</b></div></div>
+<p><b>Pasos:</b> genera la orden de pago en el portal de la ANT, paga en un punto autorizado, agenda tu turno en línea, entrega los documentos en la agencia, actualiza tus datos (foto y firma), rinde el examen teórico de 20 preguntas y recibe la licencia.</p>
+<p>Las licencias profesionales (C, D, E, G y otras) exigen el título de una escuela de conductores profesionales.</p>`,
+ s:["gobPrimera","vistazoLic"], r:["lic-renovacion","turnos","puntos-consulta"]},
+
+{id:"lic-renovacion",cat:"lic",t:"Renovar la licencia",
+ k:["renovar","renovacion","licencia caducada","caduca","vencida","se me vencio","descuento","50%","mitad de precio","licencia profesional","tipo f"],
+ h:`<p>Puedes renovar desde <b>90 días antes</b> de que caduque. Lleva a la agencia:</p>
+<ul><li>Licencia anterior (o la denuncia impresa si la perdiste o te la robaron).</li>
+<li>Examen psicosensométrico aprobado y vigente (60 días).</li>
+<li>Cédula y certificado de votación vigentes, con las mismas excepciones que para la primera licencia.</li>
+<li>Comprobante de pago y turno impreso. No debes tener multas pendientes: bloquean el trámite.</li></ul>
+<div class="facts"><div class="fact">Tipo A o B<b>$68,00</b></div><div class="fact">Tipo F<b>$42,00</b></div><div class="fact">Profesionales<b>$110,00</b></div><div class="fact">Vigencia<b>5 años</b></div></div>
+<p><b>Descuento del 50%:</b> según la prensa de 2026, si conservas tus 30 puntos y no tuviste multas durante la vigencia de la licencia anterior, el sistema aplica la mitad del valor al generar la orden de pago ($34 para A o B). Confírmalo al generar tu orden.</p>
+<p>En la agencia actualizas datos, rindes un examen teórico de 20 preguntas y recibes la licencia nueva.</p>
+<div class="note">Conducir con la licencia caducada es una contravención de 2ª clase (50% del SBU, ${money(SBU*0.5)} en 2026).</div>`,
+ s:["gobRenovB","gobRenovP","vistazoLic"], r:["turnos","puntos-consulta","multas-valores"]},
+
+{id:"lic-canje",cat:"lic",t:"Canjear una licencia extranjera",
+ k:["extranjera","extranjero","canje","canjear","otro pais","venezolana","colombiana","peruana","cubana","chilena","española","estadounidense","homologar","convalidar","migrante","licencia de mi pais"],
+ h:`<p>Si resides en Ecuador puedes canjear tu licencia extranjera vigente por una ecuatoriana. El trámite es <b>presencial</b> en las direcciones provinciales de la ANT y debes saber leer y escribir en español.</p>
+<ul><li>Documento de identidad original (pasaporte o cédula de extranjería).</li>
+<li>Licencia original vigente del país de origen.</li>
+<li>Certificado de esa licencia emitido por la entidad de tránsito o la misión diplomática del país de origen. Si no está en español, debe estar apostillado o consularizado y con traducción autenticada en Ecuador.</li>
+<li>Certificado de tipo de sangre de la Cruz Roja Ecuatoriana.</li>
+<li>Certificado de movimiento migratorio y comprobante de pago.</li></ul>
+<div class="facts"><div class="fact">Valor<b>$142,00 + comisión</b></div><div class="fact">Vigencia<b>5 años o lo que dure tu visa</b></div><div class="fact">Atención<b>L a V, 08:00 a 16:30</b></div></div>
+<p>Si vas a manejar fuera de Ecuador con tu licencia ecuatoriana, el trámite es el <b>permiso internacional de conductores</b>.</p>`,
+ s:["gobCanje","gobPermisoInt"], r:["lic-primera","turnos"]},
+
+{id:"lic-duplicado",cat:"lic",t:"Perdí o me robaron la licencia",
+ k:["perdi la licencia","perdi mi licencia","perdi licencia","perdi","perdida","robo","robaron","duplicado","extravie","se me perdio","deteriorada","dañada"],
+ h:`<p>Debes pedir un <b>duplicado</b>. Primero presenta la denuncia de pérdida o robo (puedes hacerlo en línea en el sistema de denuncias del Consejo de la Judicatura) e imprímela.</p>
+<ul><li>Genera la orden de pago del duplicado en el portal de la ANT y págala.</li>
+<li>Agenda tu turno y acude con cédula, denuncia impresa y comprobante de pago.</li>
+<li>Si tu licencia ya está por caducar, conviene hacer directamente la renovación, que también acepta la denuncia.</li></ul>
+<p>El valor del duplicado figura en el cuadro tarifario de la ANT; revísalo al generar la orden de pago.</p>`,
+ s:["gobANT","gobRenovB"], r:["lic-renovacion","turnos"]},
+
+{id:"puntos-consulta",cat:"lic",t:"Consultar mis puntos e infracciones",
+ k:["consultar puntos","cuantos puntos","mis puntos","ver puntos","revisar infracciones","consultar multas","tengo multas","citaciones","ver multas","revisar multas","consulta de citaciones","fotomulta","fotorradar","radar"],
+ h:`<p>Con tu número de cédula puedes ver tus puntos, la vigencia de tu licencia y las citaciones pendientes en el portal oficial de la ANT (sección de consultas de citaciones). No necesitas crear cuenta ni pagar.</p>
+${meter(30)}
+<p style="font-size:13.5px;color:var(--muted)">Toda licencia empieza con 30 puntos. Cada contravención resta puntos según su clase.</p>
+<p><b>Ojo con quién emitió la citación.</b> En Quito (AMT), Guayaquil (ATM), Cuenca (EMOV) y otros cantones, el control del tránsito lo hace el municipio. Esas multas también se consultan en el portal de cada agencia municipal y allí se tramitan.</p>
+<p>Si encuentras una citación que no reconoces, revisa la fecha: el plazo para impugnarla es muy corto.</p>`,
+ s:["ant","comercioPts"], r:["puntos-recuperar","multas-impugnar","multas-valores"]},
+
+{id:"puntos-recuperar",cat:"lic",t:"Recuperar puntos y licencia suspendida",
+ k:["recuperar puntos","recuperacion de puntos","perdi puntos","perdi mis puntos","sin puntos","cero puntos","0 puntos","suspendida","suspension","suspendieron","curso de recuperacion","bonificacion","pocos puntos"],
+ h:`<p>Hay tres caminos, según tu saldo:</p>
+<ul><li><b>Sin sanciones:</b> la ley prevé una bonificación de puntos por cada año sin infracciones (la prensa reporta hasta 4 puntos al año).</li>
+<li><b>Con 15 puntos o menos:</b> puedes tomar de forma voluntaria un curso de recuperación en un centro autorizado por la ANT.</li>
+<li><b>Con 0 puntos:</b> la licencia se suspende (60 días para licencias no profesionales, según la prensa) y debes aprobar el curso obligatorio para reactivarla, con el que recuperas 15 puntos.</li></ul>
+${meter(15)}
+<p style="font-size:13.5px;color:var(--muted)">Así se ve un saldo de 15 de 30 puntos: ya puedes tomar el curso voluntario.</p>
+<p>Antes de cualquier curso debes tener pagadas las multas pendientes. Conservar los 30 puntos te da el descuento del 50% al renovar.</p>`,
+ s:["vistazoPts","comercioPts","gobCentroPuntos"], r:["puntos-consulta","lic-renovacion"]},
+
+/* ---------- MULTAS Y RECURSOS ---------- */
+{id:"multas-valores",cat:"mul",t:"Valores de las multas en 2026",
+ k:["cuanto es la multa","valor de la multa","valores","cuanto cuesta la multa","cuanto pago","tabla de multas","sanciones","contravencion","contravenciones","clase","celular","cinturon","semaforo","velocidad","placas","estacionar","sbu","salario basico","borracho","ebrio","embriaguez","alcohol","licor","chumado","retencion del vehiculo","quitar el carro"],
+ h:`<p>Las multas de tránsito se calculan como un porcentaje del <b>salario básico unificado (SBU)</b>, que en 2026 es <b>${money(SBU)}</b>. Las contravenciones se dividen en siete clases (COIP, arts. 386 a 392):</p>
+${tablaClases()}
+<p>Los ejemplos son orientativos. La clase exacta depende de la descripción en la citación.</p>
+<div class="note">Conducir en estado de embriaguez, bajo efecto de sustancias o causar un siniestro con heridos no son contravenciones sino delitos o infracciones más graves: hay multas de 1 a 3 SBU o más, retención del vehículo, suspensión de la licencia y posible privación de libertad.</div>`,
+ s:["universoMultas","teleMultas"], r:["multas-impugnar","multas-pago","puntos-consulta"]},
+
+{id:"multas-impugnar",cat:"mul",t:"Impugnar una multa o citación",
+ k:["impugnar","impugnacion","reclamar multa","no estoy de acuerdo","multa injusta","anular multa","quitar multa","apelar multa","defenderme","juez de transito","audiencia","no fui yo","error en la multa"],
+ h:`<p>Puedes impugnar una citación de tránsito ante la justicia dentro de un <b>término de 3 días</b> (días hábiles) contados desde que recibiste la citación o te notificaron.</p>
+<ul><li>Presenta un escrito ante la Unidad Judicial competente en contravenciones de tránsito del lugar donde ocurrió la infracción.</li>
+<li>Explica por qué no estás de acuerdo y adjunta pruebas: fotos, videos, testigos, documentos del vehículo o registros que muestren dónde estabas.</li>
+<li>El juez convoca una audiencia y resuelve. Si te dan la razón, la multa se anula y no pierdes puntos; si ya pagaste, se tramita la devolución.</li></ul>
+<div class="facts"><div class="fact">Plazo<b>3 días hábiles</b></div><div class="fact">Ante<b>Juez de tránsito</b></div></div>
+<p>Si no tienes abogado, la <b>Defensoría Pública</b> ofrece patrocinio gratuito. Para citaciones de agencias municipales (AMT, ATM, EMOV), revisa también el procedimiento de cada agencia.</p>
+<div class="note">Si dejas pasar el plazo, la citación queda firme. Actúa apenas la recibas.</div>`,
+ s:["universoApelar"], r:["recursos-apelacion","consultas-juridicas","multas-valores"]},
+
+{id:"siniestro",cat:"mul",t:"Tuve un accidente de tránsito",
+ k:["accidente","choque","chocaron","choque","choqué","siniestro","atropello","atropellaron","herido","heridos","sppat","seguro de accidentes","me chocaron"],
+ h:`<p>Si hay personas heridas, llama de inmediato al <b>911</b> y no muevas a los heridos.</p>
+<ul><li>Si solo hay daños materiales y los vehículos estorban, señaliza el lugar; toma fotos de las posiciones, placas y daños antes de moverlos.</li>
+<li>Intercambia datos con el otro conductor: nombre, cédula, licencia, placa y aseguradora.</li>
+<li>Espera al agente de tránsito o la Policía para el parte. Si hay heridos o fallecidos, el caso pasa a la Fiscalía.</li>
+<li>Los gastos médicos de las víctimas están cubiertos por el seguro público de accidentes de tránsito (SPPAT), hasta los montos que fija la ley.</li></ul>
+<div class="note">Huir del lugar o conducir en estado de embriaguez agrava la responsabilidad penal. Busca asesoría legal o a la Defensoría Pública.</div>`,
+ s:["ant"], r:["multas-impugnar","consultas-juridicas"]},
+
+{id:"multas-pago",cat:"mul",t:"Pagar una multa",
+ k:["pagar multa","pago de multa","donde pago","como pago","pagar en linea","convenio de pago","recargo","intereses","mora","condonacion"],
+ h:`<p>Primero confirma el valor y la entidad que emitió la citación (ANT, Comisión de Tránsito o agencia municipal). Luego puedes pagar:</p>
+<ul><li>En línea o en las entidades financieras y puntos de recaudación autorizados, con el número de citación o tu cédula.</li>
+<li>Para citaciones municipales, por los canales de la agencia que la emitió.</li></ul>
+<p>Pagar a tiempo evita recargos por mora, que la ley prevé para multas atrasadas. Las multas impagas también bloquean trámites como la renovación de la licencia o la matrícula.</p>
+<p>Si el monto es alto, pregunta en la agencia por convenios o facilidades de pago vigentes.</p>`,
+ s:["teleMultas","ant"], r:["multas-valores","multas-impugnar"]},
+
+{id:"recursos-apelacion",cat:"mul",t:"Apelar un acto administrativo de la ANT",
+ k:["apelacion","apelar","acto administrativo","recurso","resolucion","negaron mi tramite","me negaron","rechazaron","recurso de apelacion","revision","extraordinario","coa","codigo organico administrativo","sancion administrativa"],
+ h:`<p>Si la ANT te notifica una resolución con la que no estás de acuerdo (por ejemplo, te niega un permiso, una habilitación o te impone una sanción administrativa), el Código Orgánico Administrativo (COA) prevé:</p>
+<ul><li><b>Recurso de apelación:</b> se presenta por escrito dentro de un término de 10 días desde la notificación, ante la autoridad que dictó el acto, y lo resuelve la máxima autoridad o su delegado.</li>
+<li><b>Recurso extraordinario de revisión:</b> para actos ya firmes, solo por causas específicas (por ejemplo, error de hecho evidente o documentos nuevos esenciales).</li>
+<li><b>Vía judicial:</b> también puedes acudir al Tribunal Contencioso Administrativo.</li></ul>
+<p>El escrito debe identificar el acto que impugnas, tus argumentos, pruebas y un medio para notificarte. Ingrésalo en la ventanilla de documentos de la ANT y guarda tu número de trámite.</p>
+<div class="note">Esto no aplica a multas de tránsito puestas por un agente: esas se impugnan ante el juez en 3 días.</div>`,
+ s:["gobJuridica","gobANT"], r:["consultas-juridicas","multas-impugnar"]},
+
+{id:"consultas-juridicas",cat:"mul",t:"Hacer una consulta jurídica",
+ k:["consulta juridica","abogado","asesoria legal","legal","juridico","derecho","defensoria publica","asesoria"],
+ h:`<p>La ANT tiene un trámite para <b>atender consultas jurídicas</b> sobre los servicios que presta. Lo encuentras en el catálogo de trámites de gob.ec.</p>
+<ul><li>Describe tu caso con fechas, números de citación o trámite y adjunta documentos.</li>
+<li>Para pedir documentos o información pública de la ANT, existe un trámite específico de acceso a la información pública.</li>
+<li>Si necesitas defensa en un juicio de tránsito, la Defensoría Pública ofrece abogados gratuitos.</li></ul>
+<div class="note">LIZZY da orientación general y no reemplaza la asesoría de un abogado.</div>`,
+ s:["gobJuridica","gobInfo"], r:["recursos-apelacion","multas-impugnar","antescucha"]},
+
+/* ---------- TRÁMITES Y OPERADORAS ---------- */
+{id:"turnos",cat:"tra",t:"Sacar un turno en la ANT",
+ k:["turno","turnos","cita","agendar","agenda","reservar","horario","atencion","agencia","sabado","ultimo digito","oficina","donde queda"],
+ h:`<p>La mayoría de trámites de licencias se atienden con <b>turno en línea</b>:</p>
+<ul><li>Genera y paga la orden de pago del trámite.</li>
+<li>Entra al portal de la ANT, elige la agencia, la fecha y la hora, e imprime o guarda el turno.</li>
+<li>Llega con tiempo y con todos los documentos originales.</li></ul>
+<div class="facts"><div class="fact">Horario habitual<b>L a V, 08:00 a 16:30</b></div><div class="fact">Teléfono ANT<b>02 382 8890</b></div></div>
+<p>Entre julio y septiembre de 2026 la ANT aplicó un plan piloto de atención según el último dígito de la cédula (lunes 1 y 2, martes 3 y 4, miércoles 5 y 6, jueves 7 y 8, viernes 9 y 0) y abrió algunos sábados. Revisa las redes oficiales de la ANT para saber si sigue vigente.</p>
+<div class="note">Los turnos son gratuitos. No compres turnos a terceros.</div>`,
+ s:["vistazoLic","ant"], r:["lic-renovacion","lic-primera","antescucha"]},
+
+{id:"cuenta-propia",cat:"tra",t:"Transporte por cuenta propia",
+ k:["cuenta propia","transporte propio","transportar mi mercaderia","mis productos","mi empresa","camion de mi empresa","autorizacion de operacion","habilitacion vehicular","guias de remision","carga propia"],
+ h:`<p>Es para empresas o personas que transportan <b>sus propios bienes o su personal</b> sin cobrar a terceros. Tiene dos trámites ante la ANT:</p>
+<ul><li><b>Autorización de operación</b> (nacional): $81,00 por vehículo, vigencia de 10 años.</li>
+<li><b>Habilitación vehicular</b> de cada vehículo: $115,00 por vehículo, con la misma vigencia que la autorización.</li></ul>
+<p><b>Requisitos principales:</b> formulario de la ANT, comprobante de pago por vehículo, RUC con la actividad comercial, nombramiento del representante legal (personas jurídicas), matrícula o factura del vehículo, tres guías de remisión y tres facturas de los últimos seis meses, homologación, matrícula y revisión técnica vigentes y no tener multas pendientes. Si transportas alimentos o medicinas, el vehículo debe ser refrigerado. Para más de 3,5 toneladas, sin deudas con el MTOP.</p>
+<div class="facts"><div class="fact">Canal<b>Presencial, direcciones provinciales</b></div><div class="fact">Respuesta<b>Por Quipux</b></div></div>
+<p>Si lo hace un tercero, lleva autorización simple y copia de cédula del titular.</p>`,
+ s:["gobCPAut","gobCPHab","gobCPRen"], r:["operadoras","turnos"]},
+
+{id:"operadoras",cat:"tra",t:"Habilitar u operar un servicio de transporte",
+ k:["operadora","operadoras","cooperativa","compania de transporte","permiso de operacion","habilitar","habilitacion","incremento de cupo","cupo","taxi","bus","interprovincial","intraprovincial","turistico","escolar","carga pesada","mixto","titulo habilitante","deshabilitar","cambio de socio"],
+ h:`<p>Para prestar transporte comercial (pasajeros o carga) necesitas un <b>título habilitante</b>: la compañía o cooperativa obtiene el permiso de operación y cada vehículo se habilita en él.</p>
+<p><b>¿Quién lo otorga?</b></p>
+<ul><li><b>ANT:</b> transporte interprovincial e intraprovincial, turístico, carga pesada y servicios que cruzan varias provincias.</li>
+<li><b>Municipio (GAD) o su agencia:</b> servicios dentro del cantón, como taxis, buses urbanos, escolar e institucional o carga liviana.</li></ul>
+<p><b>Trámites frecuentes ante la ANT:</b> concesión y renovación del permiso de operación, habilitación de vehículo, incremento de cupo, deshabilitación y cambio de vehículo. Cada uno tiene su ficha con requisitos y valores en el catálogo de gob.ec.</p>
+<div class="note">Operar sin título habilitante es una infracción grave: multa de 2 SBU, resta de 10 puntos y retención del vehículo.</div>`,
+ s:["gobHabInter","gobANT"], r:["cuenta-propia","recursos-apelacion"]},
+
+{id:"antescucha",cat:"tra",t:"ANTEscucha y atención ciudadana",
+ k:["antescucha","ant escucha","queja","quejas","denuncia","denunciar","sugerencia","reclamo","mala atencion","corrupcion","coima","contacto","telefono","whatsapp","correo","hablar con alguien","atencion ciudadana"],
+ h:`<p><b>ANTEscucha</b> es el canal de atención ciudadana de la ANT para presentar quejas, reclamos, sugerencias, denuncias y felicitaciones sobre sus servicios. Búscalo en el sitio oficial ant.gob.ec.</p>
+<ul><li>Explica qué pasó, en qué agencia, la fecha y hora, y deja un dato de contacto.</li>
+<li>Guarda el número que te asignen para darle seguimiento.</li>
+<li>También puedes llamar al <b>02 382 8890</b> o usar Contacto Ciudadano en gob.ec.</li></ul>
+<div class="note">Para denunciar cobros indebidos, venta de turnos o pedidos de dinero, usa los canales oficiales. Ningún funcionario puede cobrarte fuera del valor de la orden de pago. Ante una emergencia en la vía, llama al <b>911</b>.</div>`,
+ s:["ant","gobANT"], r:["consultas-juridicas","turnos"]}
+];
+
+const KBI = Object.fromEntries(KB.map(e=>[e.id,e]));
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9%ñ ]/g," ").replace(/\s+/g," ").trim();
+KB.forEach(e=>{e.kn=e.k.map(norm); e.tn=norm(e.t)});
+
+/* Coincidencia tolerante a errores de tipeo (distancia de edición) */
+function lev(a,b){ if(Math.abs(a.length-b.length)>2) return 9; const d=Array.from({length:a.length+1},(_,i)=>[i]); for(let j=1;j<=b.length;j++) d[0][j]=j;
+  for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[a.length][b.length]; }
+function wordHit(w,toks){ const tol=w.length>=8?2:w.length>=5?1:0; return toks.some(t=>t===w||(tol&&lev(t,w)<=tol)||(w.length>=6&&t.startsWith(w.slice(0,w.length-1)))); }
+function match(q){
+  const n=" "+norm(q)+" ";
+  const toks=n.trim().split(" ").filter(Boolean);
+  const scored=KB.map(e=>{
+    let s=0;
+    for(const k of e.kn){
+      if(n.includes(" "+k+" ")||(k.length>5&&n.includes(k))){ s+= k.includes(" ")?3:2; continue; }
+      const all=k.split(" "), ws=all.filter(w=>w.length>2);
+      if(ws.length&&ws.length===all.length&&ws.every(w=>wordHit(w,toks))) s+= ws.length>1?2.5:1.5;
+    }
+    for(const w of e.tn.split(" ")) if(w.length>4&&n.includes(" "+w+" ")) s+=0.5;
+    return {e,s};
+  }).sort((a,b)=>b.s-a.s);
+  return scored;
+}
+
+/* ===== UI ===== */
+const $=id=>document.getElementById(id);
+const log=$("log"), form=$("form"), q=$("q"), send=$("send"), modeEl=$("mode");
+let ai=null, busy=null, chatLog=[];
+
+function srcHTML(keys){return `<div class="src">Fuentes: ${keys.map(k=>`<a href="${S[k].u}" target="_blank" rel="noopener">${S[k].l}</a>`).join("")}</div>`}
+
+function add(role, build){
+  const m=document.createElement("div"); m.className="msg "+role;
+  if(role==="bot"){const a=document.createElement("div");a.className="ava";a.textContent="L";a.setAttribute("aria-hidden","true");m.append(a)}
+  const b=document.createElement("div"); b.className="bubble"; m.append(b);
+  build(b); log.append(m); log.scrollTop=log.scrollHeight; return b;
+}
+function userMsg(text){add("user",b=>{b.textContent=text}); chatLog.push({role:"user",content:text})}
+
+function chipsFor(ids, extraAI){
+  const c=document.createElement("div"); c.className="chips";
+  ids.forEach(id=>{const e=KBI[id]; if(!e) return; const bt=document.createElement("button"); bt.type="button"; bt.className="chip"; bt.textContent=e.t; bt.onclick=()=>ask(e.t,id); c.append(bt)});
+  if(extraAI&&ai){const bt=document.createElement("button");bt.type="button";bt.className="chip ai";bt.textContent="Mi caso es distinto: preguntar con IA";bt.onclick=()=>{q.focus();q.placeholder="Cuéntame tu caso con detalle…"};c.append(bt)}
+  return c;
+}
+
+function showEntry(e){
+  add("bot",b=>{
+    b.innerHTML=`<div class="eyebrow">${CATS[e.cat].name}</div><h3>${e.t}</h3>${e.h}${srcHTML(e.s)}`;
+    b.append(chipsFor(e.r,true));
+  });
+  chatLog.push({role:"assistant",content:e.t+": "+plain(e.h)});
+}
+
+function showCat(cat){
+  add("bot",b=>{
+    b.innerHTML=`<div class="eyebrow">${CATS[cat].name}</div><p>¿Sobre qué tema de <b>${CATS[cat].name.toLowerCase()}</b> necesitas ayuda?</p>`;
+    b.append(chipsFor(KB.filter(e=>e.cat===cat).map(e=>e.id)));
+  });
+}
+
+function welcome(){
+  add("bot",b=>{
+    b.innerHTML=`<h3>Hola, soy LIZZY</h3><p>Te ayudo a entender los trámites de tránsito en Ecuador: licencias, puntos, multas, recursos y operadoras de transporte. Elige un área o escribe tu pregunta con tus palabras.</p>`;
+    const cats=document.createElement("div"); cats.className="cats";
+    Object.entries(CATS).forEach(([k,c])=>{const bt=document.createElement("button");bt.type="button";bt.className="cat";bt.innerHTML=`<b>${c.name}</b><span>${c.desc}</span>`;bt.onclick=()=>{userMsg(c.name);showCat(k)};cats.append(bt)});
+    b.append(cats);
+    const p=document.createElement("p"); p.style.cssText="margin:8px 0 0;font-size:14px;color:var(--muted)"; p.textContent="Preguntas frecuentes:"; b.append(p);
+    b.append(chipsFor(["lic-renovacion","multas-valores","puntos-recuperar","multas-impugnar","lic-canje","cuenta-propia"]));
+  });
+}
+
+function fallback(text){
+  const top=match(text).filter(x=>x.s>0).slice(0,3).map(x=>x.e.id);
+  add("bot",b=>{
+    b.innerHTML=`<p>No encontré una respuesta exacta para eso en mi guía. ${top.length?"Quizá te sirva alguno de estos temas:":"Prueba con uno de estos temas o reformula tu pregunta con otras palabras."}</p>`;
+    b.append(chipsFor(top.length?top:["lic-renovacion","multas-valores","turnos","antescucha"]));
+    const n=document.createElement("p");n.style.cssText="margin:10px 0 0;font-size:14px";n.textContent="Para casos particulares escribe a ANTEscucha o llama al 02 382 8890.";b.append(n);
+  });
+}
+
+function plain(html){const d=document.createElement("div");d.innerHTML=html.replace(/<li>/g,"\n- ").replace(/<\/(p|h3|div|tr)>/g,"\n");return d.textContent.replace(/\n{2,}/g,"\n").trim()}
+
+/* Formato seguro para texto de IA: escapa y aplica **negrita** y viñetas */
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmt(t){
+  const lines=esc(t).split(/\n/); let out="",inList=false;
+  for(let l of lines){
+    l=l.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+    const li=l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);
+    if(li){ if(!inList){out+="<ul>";inList=true} out+=`<li>${li[1]}</li>`; continue }
+    if(inList){out+="</ul>";inList=false}
+    if(l.trim()) out+=`<p>${l.replace(/^#+\s*/,"")}</p>`;
+  }
+  if(inList) out+="</ul>";
+  return out;
+}
+
+const KB_TEXT = () => KB.map(e=>`### ${e.t} [${CATS[e.cat].name}]\n${plain(e.h)}\nFuentes: ${e.s.map(k=>S[k].u).join(" ; ")}`).join("\n\n");
+const RULES = () => `Eres LIZZY, un asistente de orientación ciudadana (no oficial) sobre la Agencia Nacional de Tránsito (ANT) de Ecuador y el tránsito en Ecuador. Responde SIEMPRE en español de Ecuador, con tono cercano y claro, en 60 a 180 palabras.
+Reglas:
+1. Usa como fuente principal la BASE DE CONOCIMIENTO de abajo. Puedes completar con conocimiento general del marco legal ecuatoriano (COIP, LOTTTSV, COA), pero NUNCA inventes valores, plazos, direcciones, teléfonos ni enlaces que no estén en la base.
+2. Si no sabes algo o depende del caso, dilo y remite a los canales oficiales: ant.gob.ec, el catálogo de trámites en gob.ec, ANTEscucha, teléfono 02 382 8890, o la Defensoría Pública para defensa legal gratuita.
+3. En temas jurídicos (impugnaciones, apelaciones, delitos) da orientación general y recomienda asesoría profesional; no garantices resultados.
+4. Si la pregunta no trata de tránsito, transporte o la ANT, explica amablemente que solo puedes orientar sobre esos temas.
+5. Formato: párrafos cortos y viñetas con "- ". Puedes usar **negrita**. Sin títulos ni tablas. No incluyas enlaces.
+6. El salario básico unificado (SBU) 2026 es $${SBU}. Fecha de hoy: noviembre de 2026.
+
+BASE DE CONOCIMIENTO
+${KB_TEXT()}`;
+
+async function askAI(text){
+  const b=add("bot",b=>{b.innerHTML=`<div class="eyebrow">Respuesta con IA · revisa siempre en canales oficiales</div><div class="body"><p class="thinking">Pensando…</p></div>`});
+  const body=b.querySelector(".body");
+  const ctl=new AbortController(); busy=ctl; setBusy(true);
+  const turns=chatLog.slice(-8);
+  while(turns.length&&turns[0].role!=="user") turns.shift();
+  try{
+    const {text,truncated}=await ai.ask(turns,ctl.signal,({text})=>{body.innerHTML=fmt(text)});
+    body.innerHTML=fmt(text)+(truncated?`<p class="thinking">La respuesta quedó incompleta. Pregunta algo más concreto.</p>`:"");
+    chatLog.push({role:"assistant",content:text});
+    const rel=match(chatLog.filter(h=>h.role==="user").slice(-1)[0].content).filter(x=>x.s>0).slice(0,3).map(x=>x.e.id);
+    if(rel.length){const p=document.createElement("p");p.style.cssText="margin:8px 0 0;font-size:13.5px;color:var(--muted)";p.textContent="Fichas relacionadas:";b.append(p,chipsFor(rel))}
+  }catch(e){
+    const msgs={not_granted:"No se permitió usar la IA en esta página. Puedes seguir usando la guía de temas.",sampling_disabled:"La IA no está disponible para esta cuenta. Usa la guía de temas.",rate_limited:"Hay muchas consultas en este momento. Intenta de nuevo en unos minutos.",refused:"No puedo responder esa pregunta. Prueba a formularla de otra manera.",session_expired:"Tu sesión expiró. Vuelve a iniciar sesión para usar la IA.",not_configured:"La IA no está configurada en este equipo (falta la clave de API). Sigue funcionando la guía de temas.",auth:"La clave de API no es válida. Revisa el archivo de configuración. La guía de temas sigue disponible.",offline:"No hay conexión con el servidor de IA. La guía de temas sigue disponible."};
+    if(e&&e.code==="cancelled"){ body.innerHTML=(e.text?fmt(e.text):"")+`<p class="thinking">Respuesta detenida.</p>`; }
+    else{
+      body.innerHTML=(e&&e.text&&e.code!=="refused"?fmt(e.text):"")+`<p>${esc(msgs[e&&e.code]||"No pude obtener una respuesta. Intenta de nuevo o elige un tema de la guía.")}</p>`;
+      if(e&&["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed","not_configured","auth","offline"].includes(e.code)){ai=null;setMode()}
+    }
+    chatLog.pop();
+  }finally{busy=null;setBusy(false);log.scrollTop=log.scrollHeight}
+}
+
+function setBusy(on){send.textContent=on?"Detener":"Enviar";send.classList.toggle("stop",on)}
+function setMode(){modeEl.textContent=ai?"Guía + IA":"Guía de temas";modeEl.classList.toggle("on",!!ai);modeEl.title=ai?(ai.kind==="server"?"IA conectada mediante el servidor local":"IA de Claude disponible en este visor"):"Funciona sin conexión con la guía de temas"}
+
+function ask(text,forcedId){
+  text=text.trim(); if(!text) return;
+  userMsg(text);
+  if(forcedId){showEntry(KBI[forcedId]);return}
+  const n=norm(text);
+  if(/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|saludos)\b/.test(n)&&n.split(" ").length<=3){welcome();return}
+  if(/^(gracias|muchas gracias|ok|listo|perfecto)\b/.test(n)&&n.split(" ").length<=3){add("bot",b=>{b.innerHTML="<p>Con gusto. Si tienes otra duda sobre licencias, multas o trámites, aquí estoy.</p>"});return}
+  for(const [k,c] of Object.entries(CATS)){ if(n===norm(c.name)||n===k||n===norm(c.name.split(" ")[0])){showCat(k);return} }
+  const sc=match(text); const best=sc[0], second=sc[1];
+  const words=n.split(" ").length;
+  // Respuesta de la guía si la coincidencia es clara; si la pregunta es larga o específica, y hay IA, usa IA
+  const clear = best.s>=3 && (best.s-second.s>=1.5 || words<=6);
+  if(clear && !(ai && words>14)){showEntry(best.e);return}
+  if(ai){askAI(text);return}
+  if(best.s>=2 || (best.s>=1.5 && best.s>second.s)){showEntry(best.e);return}
+  fallback(text);
+}
+
+function submitQ(){ if(busy){busy.abort();return} const t=q.value; q.value=""; autosize();
+  try{ ask(t) }catch(err){ console.error(err); add("bot",b=>{b.innerHTML="<p>Ocurrió un error al procesar tu pregunta. Elige un tema del panel o intenta de nuevo.</p>"}) } }
+send.addEventListener("click",ev=>{ev.preventDefault(); submitQ()});
+q.addEventListener("keydown",ev=>{if((ev.key==="Enter"||ev.keyCode===13)&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault(); submitQ()}});
+function autosize(){q.style.height="auto";q.style.height=Math.min(q.scrollHeight,140)+"px"}
+q.addEventListener("input",autosize);
+
+/* Panel de temas */
+(function(){
+  const t=$("topics"); const wide=matchMedia("(min-width:881px)").matches;
+  Object.entries(CATS).forEach(([k,c],i)=>{
+    const d=document.createElement("details"); d.open=wide;
+    d.innerHTML=`<summary><span class="tag">${c.tag}</span>${c.name}</summary>`;
+    const ul=document.createElement("ul");
+    KB.filter(e=>e.cat===k).forEach(e=>{const li=document.createElement("li");const bt=document.createElement("button");bt.type="button";bt.textContent=e.t;bt.onclick=()=>ask(e.t,e.id);li.append(bt);ul.append(li)});
+    d.append(ul); t.append(d);
+  });
+  const lg=document.createElement("p"); lg.className="legal"; lg.textContent="Valores 2026 con SBU de $482. Tarifas tomadas de las fichas de gob.ec y prensa nacional; pueden cambiar.";
+  t.append(lg);
+})();
+
+welcome();
+/* ===== IA opcional =====
+   1) Si la página se abre desde server.py, usa la API de Claude a través de /api/chat.
+   2) Si se abre dentro del visor de Claude, usa la IA del visor.
+   3) Si no hay ninguna, funciona sin conexión solo con la guía de temas. */
+async function serverAsk(turns,signal,onText){
+  let r;
+  try{ r=await fetch("api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:turns}),signal}); }
+  catch(e){ throw {code: signal.aborted?"cancelled":"offline"}; }
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.text) throw {code:j.code||"upstream_error"};
+  onText({text:j.text}); return {text:j.text,truncated:!!j.truncated};
+}
+(async function detectAI(){
+  if(/^https?:$/.test(location.protocol)){
+    try{
+      const r=await fetch("api/health",{cache:"no-store"});
+      if(r.ok){const j=await r.json(); if(j&&j.ai){ai={kind:"server",ask:serverAsk};setMode();return}}
+    }catch(e){}
+  }
+  try{
+    if(window.claude&&typeof claude.use==="function"){
+      const s=await claude.use("sample");
+      if(s){ai={kind:"claude",ask:(turns,signal,onText)=>s([{role:"user",content:RULES()},...turns],{cache:false,signal,onText})};setMode()}
+    }
+  }catch(e){}
+})();
+</script>
+
+</body>
+</html>
