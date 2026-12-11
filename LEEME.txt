@@ -1,34 +1,59 @@
 LIZZY - Chatbot de orientación ciudadana sobre la ANT (Ecuador)
 ================================================================
 
-LIZZY es un chatbot independiente: no usa inteligencia artificial, no necesita
-cuenta, clave ni servidor, y funciona en cualquier computadora.
+LIZZY es un chatbot (no usa inteligencia artificial). Tiene dos partes:
+  - El chat para los ciudadanos (la foto de Lizzy en la esquina de la página).
+  - La pantalla del administrador, para mantener el banco de temas y revisar
+    las preguntas que la gente hace.
 
-1) CÓMO USARLO
-   - Abre index.html con doble clic (Chrome o Edge recomendados).
-   - Toca la foto de Lizzy en la esquina inferior derecha: se abre la ventana
-     del chat. Escribe tu pregunta y pulsa Enter o el botón de enviar.
-   - Micrófono: toca el ícono del micrófono, habla, y tu voz se convierte en
-     texto dentro del campo. Revisa el texto y pulsa enviar. El dictado
-     funciona en Chrome y Edge con conexión a internet; la primera vez el
-     navegador pide permiso para usar el micrófono. En navegadores sin
-     dictado (Firefox) el micrófono no aparece y se escribe normalmente.
-   - El chat no permite subir archivos.
+Todo queda guardado en una base de datos, el archivo lizzy.db, que se crea
+solo la primera vez que inicias LIZZY.
 
-2) CÓMO RESPONDE
-   - Tiene una guía de 16 temas en tres áreas: licencias y puntos, multas y
-     recursos, y trámites y operadoras. Entiende preguntas escritas con tus
-     propias palabras y tolera errores de tipeo. Cada respuesta cita su fuente.
+1) INSTALAR (una sola vez)
+   - Necesitas Python 3, gratis: https://www.python.org/downloads/
+     Al instalarlo en Windows marca la casilla "Add python.exe to PATH".
+   - No hay que instalar nada más.
 
-3) PONERLO EN UN SITIO WEB
-   - Sube index.html a cualquier hosting. Para insertarlo en una página que
-     ya existe, copia de index.html el bloque <style>, el bloque
-     <div id="lz"> ... </div> y el bloque <script> ... </script>.
-     La página de demostración (<main class="demo">) no hace falta.
-   - El dictado por voz necesita que el sitio use https.
+2) INICIAR LIZZY
+   - Windows: doble clic en iniciar-windows.bat
+     Mac o Linux: ejecuta ./iniciar-mac-linux.sh
+   - Se abre el navegador con el chat en http://localhost:8000
+   - Deja abierta la ventana negra mientras uses LIZZY. Al cerrarla, LIZZY se
+     detiene (los datos quedan guardados en lizzy.db).
 
-4) ACTUALIZAR EL CONTENIDO
-   - Las fichas están dentro de index.html, en la lista "KB" del script.
+3) PANTALLA DEL ADMINISTRADOR
+   - Entra a http://localhost:8000/admin
+   - La primera vez te pide crear la contraseña de administrador (mínimo 8
+     caracteres). Solo se puede crear desde la misma computadora.
+   - Preguntas recibidas: cada pregunta escrita o dictada en el chat queda
+     registrada con fecha, el tema con que LIZZY respondió, y si fue por voz.
+     Las preguntas "Sin respuesta" son las que LIZZY no supo contestar:
+       * "Agregar a tema" pone esa pregunta como palabra clave de un tema.
+       * "Nuevo tema" crea un tema a partir de esa pregunta.
+       * "Revisada" la marca como atendida.
+     También puedes descargarlas en CSV para abrirlas en Excel.
+   - Banco de temas: crea, edita, oculta o elimina temas. Cada tema tiene
+     título, área, palabras clave, la respuesta (con un editor sencillo),
+     fuentes y temas relacionados. Al guardar, el chat lo usa de inmediato.
+     "Probar una pregunta" muestra qué tema respondería LIZZY.
+
+4) EL CHAT
+   - Se escribe o se dicta la pregunta (micrófono en Chrome y Edge; la primera
+     vez el navegador pide permiso). No permite subir archivos.
+   - Si abres index.html directo con doble clic, el chat funciona igual con la
+     guía incluida, pero no guarda preguntas ni lee los cambios del
+     administrador. Para eso usa siempre iniciar-windows.bat.
+
+5) USARLO DESDE OTRAS COMPUTADORAS O PUBLICARLO
+   - En la red de la oficina: inicia con la variable LIZZY_HOST=0.0.0.0 y entra
+     desde otros equipos a http://IP-DE-ESTA-COMPUTADORA:8000
+   - Para publicarlo en internet necesitas un hosting que ejecute Python, y
+     usar https (el dictado por voz lo exige).
+
+6) RESPALDO
+   - Copia el archivo lizzy.db para respaldar temas y preguntas. Si lo borras,
+     LIZZY vuelve a crear la base con los 16 temas iniciales (kb_inicial.json)
+     y se pierden las preguntas registradas.
    - Revisa los valores cada enero: las multas dependen del salario básico
      (SBU 2026 = $482) y las tarifas de la ANT pueden cambiar.
 

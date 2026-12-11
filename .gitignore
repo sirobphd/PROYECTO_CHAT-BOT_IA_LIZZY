@@ -2,3 +2,5 @@ clave_api.txt
 .env
 __pycache__/
 *.pyc
+lizzy.db
+lizzy.db-journal

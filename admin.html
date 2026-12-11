@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIZZY · Administración</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Overpass:wght@600;800&family=Overpass+Mono:wght@500&display=swap">
+<style>
+:root{
+  --bg:#eef0f3; --surface:#fff; --surface-2:#f4f6f9; --fg:#1b2430; --muted:#5a6573; --line:#d5dbe4;
+  --navy:#0d2a52; --navy-2:#1a4b8c; --accent:#f2b705; --accent-ink:#1b2430; --ok:#2f8a55; --warn:#b0501d; --bad:#c03a3a; --info:#1a4b8c;
+  --f-display:"Overpass","Arial Narrow",Arial,sans-serif; --f-body:"Atkinson Hyperlegible","Segoe UI",Roboto,Arial,sans-serif; --f-mono:"Overpass Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161d; --surface:#1a212b; --surface-2:#232c38; --fg:#e6eaef; --muted:#9aa5b2; --line:#334050;
+  --ok:#74c795; --warn:#f0a070; --bad:#f08080; --info:#8cbcf0; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15.5px;line-height:1.5}
+a{color:var(--info)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+
+.top{background:linear-gradient(120deg,var(--navy-2),var(--navy));color:#fff;border-bottom:4px solid var(--accent)}
+.top-in{max-width:1240px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top b{font-family:var(--f-display);font-weight:800;font-size:20px;letter-spacing:.04em}
+.top small{opacity:.85}
+.top nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.top nav a,.top nav button{all:unset;cursor:pointer;color:#fff;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.4)}
+.top nav a:hover,.top nav button:hover{background:rgba(255,255,255,.12)}
+
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tabs button{all:unset;cursor:pointer;padding:10px 16px;font-family:var(--f-display);font-weight:800;font-size:15px;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.tabs .badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--bad);color:#fff;font-family:var(--f-mono);font-size:12px;text-align:center}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font-family:var(--f-display);font-weight:800;font-size:20px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+
+.btn{cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-size:14px;line-height:1.2}
+.btn:hover{border-color:var(--navy-2)}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.btn.pri:hover{background:var(--navy-2)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:4px 9px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=password],input[type=search],input[type=url],select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+.hint{font-size:13px;color:var(--muted);margin:2px 0 0}
+
+/* Login */
+.login{max-width:400px;margin:60px auto}
+.login .card{padding:24px}
+.msg{margin-top:10px;font-size:14px}
+.msg.err{color:var(--bad)}
+.msg.ok{color:var(--ok)}
+
+/* Preguntas */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media (max-width:720px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat span{font-size:13px;color:var(--muted)}
+.stat b{display:block;font-family:var(--f-display);font-weight:800;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat.alert b{color:var(--bad)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;padding:7px 12px;font-size:14px;background:var(--surface)}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.tools input[type=search]{max-width:280px}
+.tools .sp{flex:1}
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:14.5px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-family:var(--f-display);font-weight:800;font-size:13px;color:var(--muted);background:var(--surface-2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.when{font-family:var(--f-mono);font-size:12.5px;white-space:nowrap;color:var(--muted)}
+td.q{max-width:420px;overflow-wrap:anywhere}
+tr.done td{opacity:.6}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12.5px;border:1px solid var(--line);white-space:nowrap}
+.pill.no{border-color:var(--bad);color:var(--bad)}
+.pill.ok{border-color:var(--ok);color:var(--ok)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.top5{margin:0 0 16px;font-size:14px;color:var(--muted)}
+.top5 b{color:var(--fg)}
+
+/* Temas */
+.split{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+.list{position:sticky;top:12px;display:flex;flex-direction:column;gap:10px}
+@media (max-width:900px){.list{position:static}}
+.list .grp{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.list .grp h3{margin:0;padding:8px 12px;font-family:var(--f-display);font-weight:800;font-size:14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.list ul{list-style:none;margin:0;padding:4px}
+.list li button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;font-size:14px;line-height:1.3}
+.list li button:hover{background:var(--surface-2)}
+.list li button[aria-current="true"]{background:var(--navy);color:#fff}
+.list li .off{font-size:11px;font-family:var(--f-mono);border:1px solid currentColor;border-radius:4px;padding:0 4px;opacity:.8;margin-left:auto}
+.probar{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:12px}
+.probar .res{font-size:14px;margin-top:8px}
+
+.ed .row{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:12px}
+@media (max-width:640px){.ed .row{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;gap:4px;flex-wrap:wrap;padding:6px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--surface-2)}
+.bar button{cursor:pointer;border:1px solid transparent;background:transparent;border-radius:6px;padding:4px 9px;font-size:13.5px}
+.bar button:hover{border-color:var(--line);background:var(--surface)}
+.rich{min-height:240px;max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:0 0 8px 8px;padding:12px 14px;background:var(--surface)}
+.rich:focus{outline:2px solid var(--navy-2)}
+textarea.html{font-family:var(--f-mono);font-size:13px;min-height:240px;border-radius:0 0 8px 8px}
+/* Mismo estilo que las respuestas del chat */
+.rich h3{font-family:var(--f-display);font-weight:800;font-size:17px;margin:0 0 6px}
+.rich p{margin:0 0 8px}
+.rich ul,.rich ol{margin:0 0 8px;padding-left:22px}
+.rich .facts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.rich .fact{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px}
+.rich .fact b{display:block;font-family:var(--f-mono);font-weight:500;font-size:14.5px}
+.rich .note{border-left:4px solid var(--warn);padding:6px 10px;background:var(--surface-2);border-radius:0 6px 6px 0;font-size:13.5px;margin:8px 0}
+.rich .tbl{border:0;border-radius:0;overflow-x:auto}
+.rich table{min-width:0;font-size:13px}
+.rich th,.rich td{border:1px solid var(--line);padding:5px 7px}
+.rich .meter{display:flex;gap:2px;margin:6px 0}
+.rich .meter i{flex:1;height:9px;background:var(--ok);border-radius:2px}
+.rich .meter i.lost{background:var(--line)}
+.src-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:6px;margin-bottom:6px}
+@media (max-width:640px){.src-row{grid-template-columns:minmax(0,1fr)}}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 12px;max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+.rel label{display:flex;gap:6px;align-items:flex-start}
+.save{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px;padding:12px 0;background:linear-gradient(transparent,var(--surface) 30%)}
+.save .sp{flex:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:14.5px;z-index:50}
+.toast.err{background:var(--bad)}
+dialog{border:1px solid var(--line);border-radius:12px;padding:20px;max-width:440px;width:calc(100% - 32px);background:var(--surface);color:var(--fg)}
+dialog::backdrop{background:rgba(10,20,40,.45)}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div><b>LIZZY</b> <small>· Administración</small></div>
+  <nav id="nav" hidden><a href="./" target="_blank" rel="noopener">Abrir el chat</a><button type="button" id="logout">Salir</button></nav>
+</div></header>
+
+<!-- Acceso -->
+<section class="login" id="login" hidden>
+  <div class="card">
+    <h2 id="lgTitle">Entrar</h2>
+    <p class="sub" id="lgSub">Escribe la contraseña de administrador.</p>
+    <label class="f" for="pw">Contraseña</label>
+    <input type="password" id="pw" autocomplete="current-password">
+    <div id="pw2wrap" hidden><label class="f" for="pw2">Repite la contraseña</label><input type="password" id="pw2" autocomplete="new-password"></div>
+    <div style="margin-top:14px"><button class="btn pri" id="lgBtn" type="button">Entrar</button></div>
+    <div class="msg" id="lgMsg" role="status"></div>
+  </div>
+</section>
+
+<!-- Aplicación -->
+<main class="wrap" id="app" hidden>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="preg">Preguntas recibidas<span class="badge" id="badge" hidden></span></button>
+    <button role="tab" aria-selected="false" data-tab="temas">Banco de temas</button>
+    <button role="tab" aria-selected="false" data-tab="cuenta">Contraseña</button>
+  </div>
+
+  <section data-panel="preg">
+    <div class="stats">
+      <div class="stat"><span>Preguntas en total</span><b id="stTotal">0</b></div>
+      <div class="stat"><span>Hoy</span><b id="stHoy">0</b></div>
+      <div class="stat"><span>Sin respuesta</span><b id="stSin">0</b></div>
+      <div class="stat alert"><span>Sin respuesta por revisar</span><b id="stPend">0</b></div>
+    </div>
+    <p class="top5" id="top5"></p>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Filtro">
+        <button type="button" data-f="sin" aria-pressed="true">Sin respuesta</button>
+        <button type="button" data-f="pendientes" aria-pressed="false">Por revisar</button>
+        <button type="button" data-f="todas" aria-pressed="false">Todas</button>
+      </div>
+      <input type="search" id="qBuscar" placeholder="Buscar en las preguntas" aria-label="Buscar en las preguntas">
+      <span class="sp"></span>
+      <a class="btn" href="api/admin/preguntas.csv">Descargar en Excel (CSV)</a>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Fecha</th><th>Pregunta</th><th>Respondió con</th><th>Vía</th><th>Acciones</th></tr></thead>
+      <tbody id="pregBody"></tbody>
+    </table></div>
+    <p class="hint" style="margin-top:10px">Las preguntas sin respuesta son las que más ayudan a mejorar a LIZZY: agrégalas como palabras clave de un tema existente o crea un tema nuevo.</p>
+  </section>
+
+  <section data-panel="temas" hidden>
+    <div class="split">
+      <div class="list">
+        <button class="btn pri" type="button" id="nuevo">+ Nuevo tema</button>
+        <input type="search" id="tBuscar" placeholder="Buscar tema" aria-label="Buscar tema">
+        <div id="grupos"></div>
+        <div class="probar">
+          <label class="f" for="prueba" style="margin-top:0">Probar una pregunta</label>
+          <input type="text" id="prueba" placeholder="Ej.: cuánto cuesta renovar la licencia">
+          <div class="res" id="pruebaRes"><span class="hint">Escribe como lo haría un ciudadano para ver qué tema respondería LIZZY.</span></div>
+        </div>
+      </div>
+      <div class="card ed" id="editor">
+        <p class="sub" style="margin:0">Elige un tema de la lista o crea uno nuevo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="cuenta" hidden>
+    <div class="card" style="max-width:440px">
+      <h2>Cambiar contraseña</h2>
+      <label class="f" for="pwA">Contraseña actual</label><input type="password" id="pwA" autocomplete="current-password">
+      <label class="f" for="pwN">Nueva contraseña</label><input type="password" id="pwN" autocomplete="new-password">
+      <p class="hint">Mínimo 8 caracteres.</p>
+      <div style="margin-top:14px"><button class="btn pri" type="button" id="pwBtn">Guardar</button></div>
+      <div class="msg" id="pwMsg" role="status"></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <h2>Agregar a un tema</h2>
+  <p class="sub" id="dlgQ"></p>
+  <label class="f" for="dlgSel">Tema</label>
+  <select id="dlgSel"></select>
+  <p class="hint">Se abrirá el tema con la pregunta agregada a sus palabras clave para que la revises y guardes.</p>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+    <button class="btn" type="button" id="dlgNo">Cancelar</button><button class="btn pri" type="button" id="dlgOk">Continuar</button>
+  </div>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+let CATS={}, TEMAS=[], current=null, dirty=false, filtro="sin", pendingQ=null;
+
+/* ---------- utilidades ---------- */
+async function api(path,opt={}){
+  const r=await fetch(path,{...opt,headers:opt.body?{"Content-Type":"application/json"}:{},credentials:"same-origin"});
+  let j={}; try{ j=await r.json() }catch(e){}
+  if(r.status===401&&!path.includes("entrar")){ showLogin(); throw new Error(j.error||"Inicia sesión.") }
+  if(!r.ok) throw new Error(j.error||"Ocurrió un error.");
+  return j;
+}
+function toast(t,err){const d=document.createElement("div");d.className="toast"+(err?" err":"");d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2800)}
+function el(tag,props={},...kids){const e=document.createElement(tag);Object.assign(e,props);kids.forEach(k=>e.append(k));return e}
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9%ñ ]/g," ").replace(/\s+/g," ").trim();
+
+/* ---------- acceso ---------- */
+async function boot(){
+  if(location.protocol==="file:"){ $("login").hidden=false; $("lgTitle").textContent="Abre LIZZY con el servidor"; $("lgSub").textContent="La administración necesita que LIZZY esté funcionando con iniciar-windows.bat (o server.py). Luego entra a http://localhost:8000/admin"; ["pw","lgBtn"].forEach(i=>$(i).hidden=true); document.querySelector('label[for=pw]').hidden=true; return }
+  const st=await fetch("api/admin/estado").then(r=>r.json()).catch(()=>null);
+  if(!st){ toast("No hay conexión con el servidor.",true); return }
+  if(st.sesion) return showApp();
+  showLogin(st);
+}
+let setupMode=false;
+function showLogin(st){
+  $("app").hidden=true; $("nav").hidden=true; $("login").hidden=false;
+  if(st&&!st.configurado){
+    setupMode=true; $("lgTitle").textContent="Crea la contraseña de administrador";
+    $("lgSub").textContent=st.local?"Es la primera vez que entras. Elige una contraseña de al menos 8 caracteres y guárdala bien.":"La contraseña inicial solo se puede crear desde la computadora donde está instalado LIZZY.";
+    $("pw2wrap").hidden=false; $("lgBtn").textContent="Crear y entrar"; $("pw").autocomplete="new-password";
+  }
+  setTimeout(()=>$("pw").focus(),50);
+}
+async function doLogin(){
+  const pw=$("pw").value, m=$("lgMsg"); m.className="msg"; m.textContent="";
+  if(setupMode&&pw!==$("pw2").value){m.className="msg err";m.textContent="Las contraseñas no coinciden.";return}
+  try{ await api(setupMode?"api/admin/configurar":"api/admin/entrar",{method:"POST",body:JSON.stringify({password:pw})}); $("pw").value=$("pw2").value=""; showApp() }
+  catch(e){ m.className="msg err"; m.textContent=e.message }
+}
+$("lgBtn").onclick=doLogin;
+["pw","pw2"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()}));
+$("logout").onclick=async()=>{ if(dirty&&!confirm("Tienes cambios sin guardar. ¿Salir igual?")) return; await api("api/admin/salir",{method:"POST",body:"{}"}).catch(()=>{}); location.reload() };
+
+async function showApp(){
+  $("login").hidden=true; $("app").hidden=false; $("nav").hidden=false;
+  await loadTemas(); await loadPreg();
+}
+
+/* ---------- pestañas ---------- */
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
+function openTab(t){
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===t)));
+  document.querySelectorAll("[data-panel]").forEach(p=>p.hidden=p.dataset.panel!==t);
+  if(t==="preg") loadPreg();
+}
+
+/* ---------- preguntas ---------- */
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{filtro=b.dataset.f;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));loadPreg()});
+let bt; $("qBuscar").addEventListener("input",()=>{clearTimeout(bt);bt=setTimeout(loadPreg,250)});
+async function loadPreg(){
+  const j=await api(`api/admin/preguntas?filtro=${filtro}&q=${encodeURIComponent($("qBuscar").value)}`);
+  $("stTotal").textContent=j.stats.total; $("stHoy").textContent=j.stats.hoy; $("stSin").textContent=j.stats.sin; $("stPend").textContent=j.stats.pend;
+  $("badge").hidden=!j.stats.pend; $("badge").textContent=j.stats.pend;
+  const t5=$("top5"); t5.textContent="";
+  if(j.top.length){ t5.append("Temas más consultados: "); j.top.forEach((x,i)=>{ t5.append(el("b",{textContent:x.titulo}),` (${x.n})`+(i<j.top.length-1?" · ":"")) }) }
+  const tb=$("pregBody"); tb.textContent="";
+  if(!j.preguntas.length){ tb.append(el("tr",{},el("td",{colSpan:5,className:"empty",textContent:filtro==="todas"?"Todavía no hay preguntas. Aparecerán aquí cuando los ciudadanos usen el chat.":"No hay preguntas en esta vista."}))); return }
+  const byId=Object.fromEntries(TEMAS.map(t=>[t.id,t]));
+  j.preguntas.forEach(p=>{
+    const tr=el("tr",{className:p.revisada?"done":""});
+    const tema=p.tema_id&&byId[p.tema_id];
+    const resp=tema?el("button",{className:"btn sm",textContent:tema.titulo,title:"Abrir el tema",onclick:()=>{openTab("temas");edit(tema.id)}}):el("span",{className:"pill no",textContent:"Sin respuesta"});
+    const acts=el("div",{className:"acts"});
+    acts.append(
+      el("button",{className:"btn sm",textContent:"Agregar a tema",onclick:()=>addToTema(p)}),
+      el("button",{className:"btn sm",textContent:"Nuevo tema",onclick:()=>{openTab("temas");edit(null,{claves:[p.texto],from:p})}}),
+      el("button",{className:"btn sm",textContent:p.revisada?"Reabrir":"Revisada",onclick:async()=>{await api(`api/admin/preguntas/${p.id}`,{method:"PUT",body:JSON.stringify({revisada:!p.revisada})});loadPreg()}}),
+      el("button",{className:"btn sm danger",textContent:"Eliminar",onclick:async()=>{if(!confirm("¿Eliminar esta pregunta del registro?"))return;await api(`api/admin/preguntas/${p.id}`,{method:"DELETE"});loadPreg()}})
+    );
+    tr.append(el("td",{className:"when",textContent:p.fecha}),el("td",{className:"q",textContent:p.texto}),el("td",{},resp),el("td",{textContent:p.via==="voz"?"Voz":"Texto"}),el("td",{},acts));
+    tb.append(tr);
+  });
+}
+function addToTema(p){
+  const s=$("dlgSel"); s.textContent="";
+  Object.entries(CATS).forEach(([k,c])=>{const g=el("optgroup",{label:c.name});TEMAS.filter(t=>t.cat===k).forEach(t=>g.append(el("option",{value:t.id,textContent:t.titulo})));s.append(g)});
+  $("dlgQ").textContent="“"+p.texto+"”"; pendingQ=p; $("dlg").showModal();
+}
+$("dlgNo").onclick=()=>$("dlg").close();
+$("dlgOk").onclick=()=>{ $("dlg").close(); openTab("temas"); edit($("dlgSel").value,{addClave:pendingQ.texto,from:pendingQ}) };
+
+/* ---------- temas ---------- */
+async function loadTemas(){ const j=await api("api/admin/temas"); CATS=j.cats; TEMAS=j.temas; drawList() }
+$("tBuscar").addEventListener("input",drawList);
+function drawList(){
+  const g=$("grupos"); g.textContent=""; const f=norm($("tBuscar").value);
+  Object.entries(CATS).forEach(([k,c])=>{
+    const items=TEMAS.filter(t=>t.cat===k&&(!f||norm(t.titulo+" "+t.claves.join(" ")).includes(f)));
+    if(!items.length) return;
+    const ul=el("ul");
+    items.forEach(t=>{const b=el("button",{type:"button",textContent:t.titulo,onclick:()=>edit(t.id)}); if(current===t.id) b.setAttribute("aria-current","true"); if(!t.activo) b.append(el("span",{className:"off",textContent:"OCULTO"})); ul.append(el("li",{},b))});
+    g.append(el("div",{className:"grp"},el("h3",{textContent:`${c.name} (${items.length})`}),ul));
+  });
+}
+
+function edit(id,opts={}){
+  if(dirty&&!confirm("Tienes cambios sin guardar en el tema abierto. ¿Descartarlos?")) return;
+  const t=id?structuredClone(TEMAS.find(x=>x.id===id)):{id:null,cat:"lic",titulo:"",claves:opts.claves||[],respuesta:"<p></p>",fuentes:[],relacionados:[],activo:true};
+  if(!t) return;
+  if(opts.addClave&&!t.claves.includes(opts.addClave)) t.claves.push(opts.addClave);
+  current=t.id; dirty=!!opts.addClave||!id&&!!opts.claves; drawList();
+  const E=$("editor"); E.textContent="";
+  E.append(el("h2",{textContent:t.id?"Editar tema":"Nuevo tema"}));
+  if(t.actualizado) E.append(el("p",{className:"sub",textContent:"Última actualización: "+t.actualizado}));
+  if(opts.from) E.append(el("p",{className:"sub",textContent:"Se agregó la pregunta “"+opts.from.texto+"” a las palabras clave. Ajústala si hace falta y guarda."}));
+
+  const titulo=el("input",{type:"text",id:"eTit",value:t.titulo,maxLength:120});
+  const cat=el("select",{id:"eCat"}); Object.entries(CATS).forEach(([k,c])=>cat.append(el("option",{value:k,textContent:c.name,selected:k===t.cat})));
+  const activo=el("input",{type:"checkbox",id:"eAct",checked:t.activo});
+  const row=el("div",{className:"row"},
+    el("div",{},el("label",{className:"f",htmlFor:"eTit",textContent:"Título del tema"}),titulo),
+    el("div",{},el("label",{className:"f",htmlFor:"eCat",textContent:"Área"}),cat));
+  E.append(row, el("label",{className:"f",style:"display:flex;gap:8px;align-items:center;font-weight:400"},activo,"Visible en el chat"));
+
+  const claves=el("textarea",{id:"eCla",rows:6,value:t.claves.join("\n")});
+  E.append(el("label",{className:"f",htmlFor:"eCla",textContent:"Palabras clave (una por línea)"}),claves,
+    el("p",{className:"hint",textContent:"Escribe frases cortas como las diría un ciudadano: «renovar licencia», «licencia caducada». LIZZY tolera tildes y errores de tipeo."}));
+
+  /* Editor de la respuesta */
+  E.append(el("label",{className:"f",textContent:"Respuesta que muestra LIZZY"}));
+  const rich=el("div",{className:"rich",contentEditable:"true",innerHTML:t.respuesta,ariaLabel:"Respuesta"});
+  const raw=el("textarea",{className:"html",hidden:true,value:t.respuesta,ariaLabel:"Respuesta en HTML"});
+  const cmd=(c,v)=>{rich.focus();document.execCommand(c,false,v);dirty=true};
+  const bar=el("div",{className:"bar"});
+  const tb=(label,title,fn)=>bar.append(el("button",{type:"button",textContent:label,title,onclick:fn}));
+  tb("B","Negrita",()=>cmd("bold"));
+  tb("Viñetas","Lista con viñetas",()=>cmd("insertUnorderedList"));
+  tb("1. 2. 3.","Lista numerada",()=>cmd("insertOrderedList"));
+  tb("Párrafo","Texto normal",()=>cmd("formatBlock","p"));
+  tb("Nota","Destacar como advertencia",()=>{const s=getSelection();const txt=s.toString()||"Escribe aquí la advertencia.";cmd("insertHTML",`<div class="note">${txt.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</div><p></p>`)});
+  tb("Enlace","Insertar enlace",()=>{const u=prompt("Dirección del enlace (https://…)");if(u&&/^https?:\/\//.test(u))cmd("createLink",u)});
+  tb("Quitar formato","Quitar formato",()=>cmd("removeFormat"));
+  const toggle=el("button",{type:"button",textContent:"Ver HTML",title:"Editar el código (avanzado)"});
+  toggle.onclick=()=>{ if(raw.hidden){raw.value=rich.innerHTML;raw.hidden=false;rich.hidden=true;toggle.textContent="Ver editor"} else {rich.innerHTML=raw.value;raw.hidden=true;rich.hidden=false;toggle.textContent="Ver HTML"} };
+  bar.append(toggle);
+  E.append(bar,rich,raw);
+
+  /* Fuentes */
+  E.append(el("label",{className:"f",textContent:"Fuentes (se muestran al pie de la respuesta)"}));
+  const fs=el("div"); E.append(fs);
+  const addSrc=(f={l:"",u:""})=>{const l=el("input",{type:"text",placeholder:"Nombre, ej.: gob.ec · Renovación",value:f.l,ariaLabel:"Nombre de la fuente"}),u=el("input",{type:"url",placeholder:"https://…",value:f.u,ariaLabel:"Enlace de la fuente"});
+    const r=el("div",{className:"src-row"},l,u,el("button",{type:"button",className:"btn sm danger",textContent:"Quitar",onclick:()=>{r.remove();dirty=true}}));fs.append(r)};
+  t.fuentes.forEach(addSrc);
+  E.append(el("button",{type:"button",className:"btn sm",textContent:"+ Agregar fuente",onclick:()=>{addSrc();dirty=true}}));
+
+  /* Relacionados */
+  E.append(el("label",{className:"f",textContent:"Temas relacionados (aparecen como botones debajo de la respuesta)"}));
+  const rel=el("div",{className:"rel"});
+  TEMAS.filter(x=>x.id!==t.id).forEach(x=>{const c=el("input",{type:"checkbox",value:x.id,checked:t.relacionados.includes(x.id)});rel.append(el("label",{},c,x.titulo))});
+  E.append(rel);
+
+  /* Guardar */
+  const save=el("div",{className:"save"});
+  const bSave=el("button",{type:"button",className:"btn pri",textContent:"Guardar"});
+  bSave.onclick=async()=>{
+    const data={titulo:titulo.value,cat:cat.value,activo:activo.checked,
+      claves:claves.value.split("\n").map(s=>s.trim()).filter(Boolean),
+      respuesta:(raw.hidden?rich.innerHTML:raw.value).trim(),
+      fuentes:[...fs.querySelectorAll(".src-row")].map(r=>{const i=r.querySelectorAll("input");return{l:i[0].value.trim(),u:i[1].value.trim()}}).filter(f=>f.l||f.u),
+      relacionados:[...rel.querySelectorAll("input:checked")].map(c=>c.value)};
+    if(data.fuentes.some(f=>!/^https?:\/\//.test(f.u)||!f.l)){toast("Cada fuente necesita un nombre y un enlace que empiece con https://",true);return}
+    bSave.disabled=true;
+    try{
+      let nid=t.id;
+      if(t.id) await api(`api/admin/temas/${t.id}`,{method:"PUT",body:JSON.stringify(data)});
+      else nid=(await api("api/admin/temas",{method:"POST",body:JSON.stringify(data)})).id;
+      if(opts.from&&!opts.from.revisada) await api(`api/admin/preguntas/${opts.from.id}`,{method:"PUT",body:JSON.stringify({revisada:true})}).catch(()=>{});
+      dirty=false; await loadTemas(); toast("Tema guardado. El chat ya usa la nueva versión."); edit(nid);
+    }catch(e){toast(e.message,true)} finally{bSave.disabled=false}
+  };
+  save.append(bSave, el("button",{type:"button",className:"btn",textContent:"Cancelar",onclick:()=>{dirty=false;t.id?edit(t.id):(current=null,drawList(),$("editor").textContent="")}}), el("span",{className:"sp"}));
+  if(t.id) save.append(el("button",{type:"button",className:"btn danger",textContent:"Eliminar tema",onclick:async()=>{
+    if(!confirm(`¿Eliminar el tema «${t.titulo}»? Esta acción no se puede deshacer.`))return;
+    await api(`api/admin/temas/${t.id}`,{method:"DELETE"}); dirty=false; current=null; await loadTemas(); $("editor").textContent=""; $("editor").append(el("p",{className:"sub",textContent:"Tema eliminado."})); toast("Tema eliminado.")}}));
+  E.append(save);
+  E.addEventListener("input",()=>dirty=true);
+  E.addEventListener("change",()=>dirty=true);
+  if(!t.id) titulo.focus();
+}
+$("nuevo").onclick=()=>edit(null);
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+
+/* ---------- probar una pregunta (mismo método que usa el chat) ---------- */
+function lev(a,b){ if(Math.abs(a.length-b.length)>2) return 9; const d=Array.from({length:a.length+1},(_,i)=>[i]); for(let j=1;j<=b.length;j++) d[0][j]=j;
+  for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[a.length][b.length]; }
+function wordHit(w,toks){ const tol=w.length>=8?2:w.length>=5?1:0; return toks.some(t=>t===w||(tol&&lev(t,w)<=tol)||(w.length>=6&&t.startsWith(w.slice(0,w.length-1)))); }
+function match(q){
+  const n=" "+norm(q)+" "; const toks=n.trim().split(" ").filter(Boolean);
+  return TEMAS.filter(t=>t.activo).map(e=>{
+    let s=0;
+    for(const k of e.claves.map(norm)){
+      if(n.includes(" "+k+" ")||(k.length>5&&n.includes(k))){ s+= k.includes(" ")?3:2; continue; }
+      const all=k.split(" "), ws=all.filter(w=>w.length>2);
+      if(ws.length&&ws.length===all.length&&ws.every(w=>wordHit(w,toks))) s+= ws.length>1?2.5:1.5;
+    }
+    for(const w of norm(e.titulo).split(" ")) if(w.length>4&&n.includes(" "+w+" ")) s+=0.5;
+    return {e,s};
+  }).sort((a,b)=>b.s-a.s);
+}
+$("prueba").addEventListener("input",()=>{
+  const v=$("prueba").value.trim(), r=$("pruebaRes"); r.textContent="";
+  if(!v){r.append(el("span",{className:"hint",textContent:"Escribe como lo haría un ciudadano para ver qué tema respondería LIZZY."}));return}
+  const sc=match(v), best=sc[0], second=sc[1];
+  if(best&&(best.s>=2||(best.s>=1.5&&(!second||best.s>second.s)))){
+    r.append("Respondería con: ",el("button",{className:"btn sm",textContent:best.e.titulo,onclick:()=>edit(best.e.id)}));
+  } else {
+    r.append(el("span",{className:"pill no",textContent:"Sin respuesta"})," Agrega palabras clave a un tema o crea uno nuevo.");
+  }
+});
+
+/* ---------- contraseña ---------- */
+$("pwBtn").onclick=async()=>{
+  const m=$("pwMsg"); m.className="msg";
+  try{ await api("api/admin/clave",{method:"POST",body:JSON.stringify({actual:$("pwA").value,nueva:$("pwN").value})}); $("pwA").value=$("pwN").value=""; m.className="msg ok"; m.textContent="Contraseña actualizada." }
+  catch(e){ m.className="msg err"; m.textContent=e.message }
+};
+
+boot();
+</script>
+</body>
+</html>

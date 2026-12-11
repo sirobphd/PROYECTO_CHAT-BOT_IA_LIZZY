@@ -12,21 +12,38 @@ Orienta en tres áreas:
 
 ## Uso
 
-Abre `index.html` en cualquier navegador. Responde con una guía de 16 fichas, tolera errores de tipeo y cita la fuente de cada respuesta. El dictado por voz usa el reconocimiento de voz del navegador (Chrome y Edge); donde no existe, el micrófono se oculta. No se pueden subir archivos.
+1. Instala Python 3 (gratis, sin paquetes adicionales).
+2. Ejecuta `iniciar-windows.bat` (o `./iniciar-mac-linux.sh`). Se abre el chat en `http://localhost:8000`.
+3. El administrador entra a `http://localhost:8000/admin`. La primera vez crea su contraseña (solo desde la misma computadora).
 
-## Insertar en un sitio web
+Si se abre `index.html` directo, el chat funciona con la guía incluida, pero no guarda preguntas ni lee los cambios del administrador.
 
-Copia de `index.html` el bloque `<style>`, el bloque `<div id="lz">` y el `<script>`. Todo el estilo del widget está bajo `#lz`. El dictado por voz necesita https.
+## Base de datos
+
+`server.py` crea `lizzy.db` (SQLite) la primera vez, con los 16 temas de `kb_inicial.json`.
+
+- **temas**: título, área, palabras clave, respuesta (HTML), fuentes, temas relacionados, visible u oculto.
+- **preguntas**: cada pregunta escrita o dictada en el chat, con fecha, tema con que se respondió (o sin respuesta), vía (texto o voz) y si ya fue revisada.
+
+`lizzy.db` no se sube al repositorio (`.gitignore`).
+
+## Pantalla del administrador
+
+- **Preguntas recibidas**: totales, preguntas sin respuesta, temas más consultados, búsqueda, descarga CSV. Cada pregunta sin respuesta se puede agregar como palabra clave de un tema o convertir en un tema nuevo.
+- **Banco de temas**: crear, editar, ocultar y eliminar temas con un editor de texto sencillo; probar qué tema respondería una pregunta.
+- **Contraseña**: cambiarla.
 
 ## Archivos
 
 | Archivo | Para qué sirve |
 |---|---|
-| `index.html` | El chatbot completo con una página de demostración |
-| `assets/lizzy-avatar.jpg` | Foto original de Lizzy (la versión recortada va incrustada en el HTML) |
-| `artifact-claude.html` | Versión publicada como artifact en claude.ai |
+| `index.html` | El chat (widget flotante) con una página de demostración |
+| `admin.html` | Pantalla del administrador |
+| `server.py` | Servidor local con la base de datos (solo biblioteca estándar de Python) |
+| `kb_inicial.json` | Los 16 temas iniciales con que se crea la base |
+| `iniciar-windows.bat`, `iniciar-mac-linux.sh` | Arranque con doble clic |
+| `assets/lizzy-avatar.jpg` | Foto original de Lizzy |
+| `artifact-claude.html` | Versión de vista previa publicada en claude.ai (sin base de datos) |
 | `LEEME.txt` | Guía de uso para personas no técnicas |
 
-## Actualizar el contenido
-
-Las fichas están en la lista `KB` dentro de `index.html`. Revisa los valores cada enero, cuando cambia el salario básico.
+Revisa los valores cada enero, cuando cambia el salario básico.
