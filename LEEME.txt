@@ -1,41 +1,34 @@
 LIZZY - Chatbot de orientación ciudadana sobre la ANT (Ecuador)
 ================================================================
 
-LIZZY funciona de forma independiente, en cualquier computadora, sin cuenta de Claude.
+LIZZY es un chatbot independiente: no usa inteligencia artificial, no necesita
+cuenta, clave ni servidor, y funciona en cualquier computadora.
 
-1) USO SIMPLE (sin instalar nada, funciona sin internet)
-   - Abre el archivo index.html con doble clic (Chrome, Edge, Firefox o Safari).
-   - LIZZY responde con su guía de 16 temas: licencias y puntos, multas y
-     recursos, y trámites y operadoras. Entiende preguntas escritas con
-     palabras propias y tolera errores de tipeo.
-   - También puedes copiar index.html a una memoria USB o subirlo a cualquier
-     hosting web; funciona igual.
+1) CÓMO USARLO
+   - Abre index.html con doble clic (Chrome o Edge recomendados).
+   - Toca la foto de Lizzy en la esquina inferior derecha: se abre la ventana
+     del chat. Escribe tu pregunta y pulsa Enter o el botón de enviar.
+   - Micrófono: toca el ícono del micrófono, habla, y tu voz se convierte en
+     texto dentro del campo. Revisa el texto y pulsa enviar. El dictado
+     funciona en Chrome y Edge con conexión a internet; la primera vez el
+     navegador pide permiso para usar el micrófono. En navegadores sin
+     dictado (Firefox) el micrófono no aparece y se escribe normalmente.
+   - El chat no permite subir archivos.
 
-2) USO CON IA (opcional, para preguntas abiertas o casos particulares)
-   Requisitos: Python 3.10 o superior, conexión a internet y una clave de API
-   de Claude (se obtiene en https://platform.claude.com; tiene costo por uso).
+2) CÓMO RESPONDE
+   - Tiene una guía de 16 temas en tres áreas: licencias y puntos, multas y
+     recursos, y trámites y operadoras. Entiende preguntas escritas con tus
+     propias palabras y tolera errores de tipeo. Cada respuesta cita su fuente.
 
-   a. Crea un archivo llamado clave_api.txt en esta carpeta y pega dentro
-      solo tu clave (empieza con sk-ant-). Mira clave_api.ejemplo.txt.
-   b. Windows: doble clic en iniciar-windows.bat
-      Mac o Linux: ejecuta ./iniciar-mac-linux.sh en una terminal
-   c. Se abre el navegador en http://localhost:8000 y arriba a la derecha
-      aparece "GUÍA + IA". Deja la ventana negra abierta mientras lo usas.
+3) PONERLO EN UN SITIO WEB
+   - Sube index.html a cualquier hosting. Para insertarlo en una página que
+     ya existe, copia de index.html el bloque <style>, el bloque
+     <div id="lz"> ... </div> y el bloque <script> ... </script>.
+     La página de demostración (<main class="demo">) no hace falta.
+   - El dictado por voz necesita que el sitio use https.
 
-   Si no hay clave o falla la conexión, LIZZY sigue funcionando con la guía.
-
-   Opciones avanzadas (variables de entorno):
-   - LIZZY_PORT=8080          cambia el puerto
-   - LIZZY_HOST=0.0.0.0       permite abrirlo desde otros equipos de la red
-   - LIZZY_MODEL=...          cambia el modelo de Claude (por defecto claude-opus-5-5)
-
-   IMPORTANTE: clave_api.txt es privada. No la compartas ni la subas a internet.
-   Si publicas LIZZY con IA para el público, cada consulta se cobra a tu clave.
-
-3) ACTUALIZAR EL CONTENIDO
+4) ACTUALIZAR EL CONTENIDO
    - Las fichas están dentro de index.html, en la lista "KB" del script.
-   - Después de editarlas, actualiza lizzy_prompt.txt (las instrucciones que
-     recibe la IA) para que la IA use la misma información.
    - Revisa los valores cada enero: las multas dependen del salario básico
      (SBU 2026 = $482) y las tarifas de la ANT pueden cambiar.
 

@@ -2,143 +2,187 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
-</head>
-<body>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LIZZY Tránsito Ecuador</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Overpass:wght@600;800&family=Overpass+Mono:wght@500&display=swap">
 <style>
-/* Layout: señalética vial. Panel de temas a la izquierda, conversación a la derecha; en teléfono, temas plegables sobre el chat. */
+/* Página de demostración + widget LIZZY (todo lo del widget está bajo #lz y se puede copiar a cualquier sitio). */
 :root{
-  --bg:#f3f4f1; --surface:#ffffff; --surface-2:#e9ebe6; --fg:#1d2321; --muted:#5b6560;
-  --line:#d3d7d0; --accent:#f2b705; --accent-ink:#1d2321; --road:#27302d; --road-ink:#f3f4f1;
-  --info:#1f5f8b; --ok:#2f7d4f; --warn:#a6491b; --user:#27302d; --user-ink:#f3f4f1;
+  --bg:#eef0f3; --fg:#1b2430; --muted:#5a6573;
+  --lz-navy:#0d2a52; --lz-navy-2:#1a4b8c; --lz-accent:#f2b705; --lz-accent-ink:#1b2430;
+  --lz-surface:#ffffff; --lz-surface-2:#eef2f7; --lz-fg:#1b2430; --lz-muted:#5a6573; --lz-line:#d5dbe4;
+  --lz-info:#1a4b8c; --lz-ok:#2f8a55; --lz-warn:#b0501d; --lz-user:#0d2a52; --lz-user-ink:#ffffff; --lz-field:#eef2f7;
   --f-display:"Overpass","Arial Narrow",Arial,sans-serif;
   --f-body:"Atkinson Hyperlegible","Segoe UI",Roboto,Arial,sans-serif;
   --f-mono:"Overpass Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#141917; --surface:#1d2421; --surface-2:#252e2a; --fg:#e8ebe6; --muted:#9aa59f;
-  --line:#34403b; --accent:#f5c42c; --accent-ink:#141917; --road:#0e1210; --road-ink:#e8ebe6;
-  --info:#7db8e0; --ok:#78c495; --warn:#f0a070; --user:#3a4742; --user-ink:#f3f4f1; color-scheme:dark}}
+  --bg:#11161d; --fg:#e6eaef; --muted:#9aa5b2;
+  --lz-surface:#1a212b; --lz-surface-2:#232c38; --lz-fg:#e6eaef; --lz-muted:#9aa5b2; --lz-line:#334050;
+  --lz-info:#8cbcf0; --lz-ok:#74c795; --lz-warn:#f0a070; --lz-user:#2a5aa0; --lz-field:#232c38; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#141917; --surface:#1d2421; --surface-2:#252e2a; --fg:#e8ebe6; --muted:#9aa59f;
-  --line:#34403b; --accent:#f5c42c; --accent-ink:#141917; --road:#0e1210; --road-ink:#e8ebe6;
-  --info:#7db8e0; --ok:#78c495; --warn:#f0a070; --user:#3a4742; --user-ink:#f3f4f1; color-scheme:dark}
+  --bg:#11161d; --fg:#e6eaef; --muted:#9aa5b2;
+  --lz-surface:#1a212b; --lz-surface-2:#232c38; --lz-fg:#e6eaef; --lz-muted:#9aa5b2; --lz-line:#334050;
+  --lz-info:#8cbcf0; --lz-ok:#74c795; --lz-warn:#f0a070; --lz-user:#2a5aa0; --lz-field:#232c38; color-scheme:dark}
 
-html,body{height:100%}
-body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--road)}
-a{color:var(--info)}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5}
 
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--road);color:var(--road-ink);
-  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  border-bottom:4px solid var(--accent)}
-.top-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px}
-@media (max-width:520px){.brand small{font-size:12px;line-height:1.3}.mode{font-size:10.5px;padding:2px 8px}.sign{width:32px;height:32px}}
-.sign{width:40px;height:40px;flex:none;background:var(--accent);color:var(--accent-ink);border-radius:6px;transform:rotate(45deg);display:grid;place-items:center}
-.sign span{transform:rotate(-45deg);font-family:var(--f-display);font-weight:800;font-size:20px}
-.brand{display:flex;flex-direction:column;min-width:0}
-.brand b{font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:.06em;line-height:1.1}
-.brand small{color:var(--road-ink);opacity:.78;font-size:13px}
-.mode{margin-left:auto;font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;border:1px solid currentColor;border-radius:999px;padding:3px 10px;opacity:.85}
-.mode.on{color:var(--accent);opacity:1}
+/* ---------- Página de demostración ---------- */
+.demo{max-width:900px;margin:0 auto;padding:56px max(16px,env(safe-area-inset-right,0px)) 160px max(16px,env(safe-area-inset-left,0px))}
+.demo .kicker{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.demo h1{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,5vw,44px);line-height:1.1;margin:8px 0 12px;text-wrap:balance}
+.demo p{max-width:60ch;color:var(--muted);margin:0 0 12px}
+.demo .stripe{height:6px;width:96px;background:var(--lz-accent);border-radius:3px;margin:18px 0}
 
-.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;
-  padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-@media (max-width:880px){.wrap{grid-template-columns:minmax(0,1fr);gap:12px;padding-block:12px}}
+/* ---------- Widget ---------- */
+#lz{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:9999;font-family:var(--f-body);color:var(--lz-fg)}
+#lz *{box-sizing:border-box}
+#lz :focus-visible{outline:3px solid var(--lz-accent);outline-offset:2px}
 
-/* Temas */
-.topics{align-self:start;position:sticky;top:calc(env(safe-area-inset-top,0px) + 84px);display:flex;flex-direction:column;gap:12px}
-@media (max-width:880px){.topics{position:static}}
-.topics details{background:var(--surface);border:1px solid var(--line);border-radius:10px}
-.topics summary{cursor:pointer;list-style:none;padding:12px 14px;display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:800;font-size:15px;letter-spacing:.02em}
-.topics summary::-webkit-details-marker{display:none}
-.topics summary::after{content:"+";margin-left:auto;font-family:var(--f-mono);color:var(--muted)}
-.topics details[open] summary::after{content:"–"}
-.tag{font-family:var(--f-mono);font-size:11px;padding:2px 6px;border-radius:4px;background:var(--accent);color:var(--accent-ink)}
-.topics ul{list-style:none;margin:0;padding:0 8px 10px;display:flex;flex-direction:column;gap:2px}
-.topics button{all:unset;cursor:pointer;display:block;padding:7px 8px;border-radius:6px;font-size:14.5px;line-height:1.35}
-.topics button:hover{background:var(--surface-2)}
-.topics button:focus-visible{outline:3px solid var(--accent)}
-.legal{font-size:13px;color:var(--muted);padding:0 4px}
+/* Botón flotante */
+.lz-launch{all:unset;cursor:pointer;display:block;position:relative;width:76px;height:76px;border-radius:50%;
+  background:var(--lz-navy) center/cover no-repeat;border:3px solid #fff;box-shadow:0 8px 24px rgba(10,25,50,.35)}
+.lz-launch .dot{position:absolute;right:2px;bottom:4px;width:16px;height:16px;border-radius:50%;background:#3bc46b;border:3px solid #fff}
+@media (prefers-reduced-motion:no-preference){.lz-launch{animation:lzFloat 3.2s ease-in-out infinite}
+  @keyframes lzFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}}
+#lz.open .lz-launch{animation:none}
 
-/* Chat */
-.chat{display:flex;flex-direction:column;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;min-height:70vh}
-.log{flex:1;display:flex;flex-direction:column;gap:16px;padding:20px;overflow-y:auto}
-@media (max-width:880px){.log{padding:14px}}
-.msg{display:flex;gap:10px;max-width:100%;min-width:0}
-.msg.user{justify-content:flex-end}
-.ava{width:30px;height:30px;flex:none;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:14px}
-.bubble{min-width:0;max-width:min(720px,100%);overflow-wrap:anywhere}
-.msg.bot .bubble{background:var(--surface-2);border-radius:4px 12px 12px 12px;padding:14px 16px}
-.msg.user .bubble{background:var(--user);color:var(--user-ink);border-radius:12px 4px 12px 12px;padding:10px 14px;max-width:min(560px,85%)}
-.bubble h3{font-family:var(--f-display);font-weight:800;font-size:18px;margin:0 0 6px;text-wrap:balance}
-.bubble p{margin:0 0 8px}
-.bubble ul,.bubble ol{margin:0 0 8px;padding-left:20px}
-.bubble li{margin:2px 0}
-.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
-.facts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
-.fact{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13.5px}
-.fact b{display:block;font-family:var(--f-mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
-.note{border-left:4px solid var(--warn);padding:6px 10px;background:var(--surface);border-radius:0 6px 6px 0;font-size:14px;margin:8px 0}
-.tbl{overflow-x:auto;margin:6px 0 10px}
-table{border-collapse:collapse;font-size:14px;min-width:420px;width:100%;background:var(--surface)}
-th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-th{white-space:nowrap;font-family:var(--f-display);font-weight:800;font-size:13px;background:var(--surface-2)}
-td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-.src{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted)}
-.src a{margin-right:10px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chip{all:unset;cursor:pointer;font-size:13.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);line-height:1.3}
-.chip:hover{border-color:var(--accent)}
-.chip:focus-visible{outline:3px solid var(--accent)}
-.chip.ai{border-style:dashed}
-.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
-@media (max-width:640px){.cats{grid-template-columns:minmax(0,1fr)}}
-.cat{all:unset;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:8px;padding:10px 12px}
-.cat:hover{border-color:var(--accent)}
-.cat:focus-visible{outline:3px solid var(--accent)}
-.cat b{font-family:var(--f-display);font-weight:800;display:block;margin-bottom:2px}
-.cat span{font-size:13.5px;color:var(--muted)}
-.meter{display:flex;gap:2px;margin:6px 0 4px}
-.meter i{flex:1;height:10px;background:var(--ok);border-radius:2px}
-.meter i.lost{background:var(--line)}
-.thinking{color:var(--muted);font-style:italic}
+/* Globo de saludo */
+.lz-hello{position:absolute;right:20px;bottom:92px;width:220px;padding:14px 38px 14px 16px;border-radius:16px 16px 4px 16px;
+  background:linear-gradient(135deg,var(--lz-navy-2),var(--lz-navy));color:#fff;box-shadow:0 10px 30px rgba(10,25,50,.3);cursor:pointer}
+.lz-hello b{display:block;font-family:var(--f-display);font-weight:800;font-size:21px;line-height:1.1;margin-bottom:4px}
+.lz-hello span{font-size:15px;line-height:1.35;display:block}
+.lz-hello .x{all:unset;cursor:pointer;position:absolute;top:8px;right:8px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;color:#fff;opacity:.8}
+.lz-hello .x:hover{opacity:1;background:rgba(255,255,255,.15)}
+.lz-hello[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){.lz-hello{animation:lzPop .35s ease-out}@keyframes lzPop{from{transform:translateY(8px) scale(.96);opacity:0}to{transform:none;opacity:1}}}
 
-.bar{border-top:1px solid var(--line);padding:12px;display:flex;gap:8px;align-items:flex-end}
-.bar textarea{flex:1;min-width:0;resize:none;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-height:140px}
-.bar button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--accent);color:var(--accent-ink)}
-.bar button.stop{background:var(--surface-2);color:var(--fg)}
-.bar button:disabled{opacity:.5;cursor:default}
-.foot{font-size:12.5px;color:var(--muted);padding:0 14px 12px}
-@media (prefers-reduced-motion:no-preference){.msg{animation:in .18s ease-out}@keyframes in{from{transform:translateY(4px);opacity:.4}to{transform:none;opacity:1}}}
+/* Ventana */
+.lz-win{position:absolute;right:0;bottom:92px;width:380px;height:min(640px,calc(100vh - 130px));display:flex;flex-direction:column;
+  background:var(--lz-surface);border-radius:18px;overflow:hidden;box-shadow:0 18px 50px rgba(10,25,50,.35)}
+.lz-win[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){.lz-win{animation:lzPop .25s ease-out}}
+@media (max-width:480px){
+  #lz.open{inset:0}
+  #lz.open .lz-launch{display:none}
+  .lz-win{position:fixed;inset:0;width:auto;height:auto;border-radius:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+}
+.lz-head{display:flex;align-items:center;gap:12px;padding:14px 12px 14px 14px;color:#fff;background:linear-gradient(120deg,var(--lz-navy-2),var(--lz-navy));border-bottom:4px solid var(--lz-accent)}
+.lz-head .pic{width:58px;height:58px;flex:none;border-radius:50%;background:center/cover no-repeat;border:2px solid #fff}
+.lz-head .txt{min-width:0;flex:1}
+.lz-head b{display:block;font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1.15}
+.lz-head small{display:block;font-size:13.5px;opacity:.9}
+.lz-head .on{display:flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+.lz-head .on i{width:9px;height:9px;border-radius:50%;background:#3bc46b}
+.lz-head button{all:unset;cursor:pointer;width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%;color:#fff}
+.lz-head button:hover{background:rgba(255,255,255,.14)}
+.lz-head svg,.lz-bar svg,.lz-hello svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.lz-log{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:14px;background:var(--lz-surface)}
+.lz-msg{display:flex;gap:8px;min-width:0}
+.lz-msg.user{justify-content:flex-end}
+.lz-msg .ava{width:30px;height:30px;flex:none;border-radius:50%;background:center/cover no-repeat}
+.lz-msg .bubble{min-width:0;overflow-wrap:anywhere;font-size:15px}
+.lz-msg.bot .bubble{background:var(--lz-surface-2);border-radius:4px 14px 14px 14px;padding:12px 14px;max-width:100%}
+.lz-msg.user .bubble{background:var(--lz-user);color:var(--lz-user-ink);border-radius:14px 4px 14px 14px;padding:9px 13px;max-width:85%}
+#lz .bubble h3{font-family:var(--f-display);font-weight:800;font-size:17px;margin:0 0 6px;text-wrap:balance}
+#lz .bubble p{margin:0 0 8px}
+#lz .bubble ul,#lz .bubble ol{margin:0 0 8px;padding-left:20px}
+#lz .bubble li{margin:2px 0}
+#lz .bubble a{color:var(--lz-info)}
+#lz .eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--lz-muted);margin-bottom:4px}
+#lz .facts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+#lz .fact{background:var(--lz-surface);border:1px solid var(--lz-line);border-radius:8px;padding:5px 9px;font-size:13px}
+#lz .fact b{display:block;font-family:var(--f-mono);font-weight:500;font-size:14.5px;font-variant-numeric:tabular-nums}
+#lz .note{border-left:4px solid var(--lz-warn);padding:6px 10px;background:var(--lz-surface);border-radius:0 6px 6px 0;font-size:13.5px;margin:8px 0}
+#lz .tbl{overflow-x:auto;margin:6px 0 10px}
+#lz table{border-collapse:collapse;font-size:13px;min-width:420px;width:100%;background:var(--lz-surface)}
+#lz th,#lz td{border:1px solid var(--lz-line);padding:5px 7px;text-align:left;vertical-align:top}
+#lz th{white-space:nowrap;font-family:var(--f-display);font-weight:800;font-size:12.5px;background:var(--lz-surface-2)}
+#lz td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+#lz .src{margin-top:10px;padding-top:8px;border-top:1px dashed var(--lz-line);font-size:12.5px;color:var(--lz-muted)}
+#lz .src a{margin-right:10px}
+#lz .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#lz .chip{all:unset;cursor:pointer;font-size:13.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--lz-line);background:var(--lz-surface);line-height:1.3}
+#lz .chip:hover{border-color:var(--lz-navy-2)}
+#lz .chip:focus-visible{outline:3px solid var(--lz-accent)}
+#lz .cats{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+#lz .cat{all:unset;cursor:pointer;background:var(--lz-surface);border:1px solid var(--lz-line);border-left:4px solid var(--lz-accent);border-radius:8px;padding:9px 12px}
+#lz .cat:hover{border-color:var(--lz-navy-2);border-left-color:var(--lz-accent)}
+#lz .cat:focus-visible{outline:3px solid var(--lz-accent)}
+#lz .cat b{font-family:var(--f-display);font-weight:800;display:block;font-size:15px}
+#lz .cat span{font-size:13px;color:var(--lz-muted)}
+#lz .meter{display:flex;gap:2px;margin:6px 0 4px}
+#lz .meter i{flex:1;height:9px;background:var(--lz-ok);border-radius:2px}
+#lz .meter i.lost{background:var(--lz-line)}
+#lz .typing{display:flex;gap:4px;padding:4px 2px}
+#lz .typing i{width:7px;height:7px;border-radius:50%;background:var(--lz-muted);opacity:.5}
+@media (prefers-reduced-motion:no-preference){#lz .typing i{animation:lzDot 1s infinite}#lz .typing i:nth-child(2){animation-delay:.15s}#lz .typing i:nth-child(3){animation-delay:.3s}
+  @keyframes lzDot{0%,100%{opacity:.3}50%{opacity:1}}
+  .lz-msg{animation:lzIn .18s ease-out}@keyframes lzIn{from{transform:translateY(4px);opacity:.4}to{transform:none;opacity:1}}}
+
+.lz-bar{border-top:1px solid var(--lz-line);padding:10px 12px 6px;background:var(--lz-surface)}
+.lz-row{display:flex;align-items:center;gap:8px}
+.lz-field{flex:1;min-width:0;display:flex;align-items:center;background:var(--lz-field);border-radius:14px;padding:0 6px 0 14px;border:2px solid transparent}
+.lz-field:focus-within{border-color:var(--lz-navy-2)}
+.lz-field textarea{flex:1;min-width:0;border:0;background:transparent;resize:none;font:inherit;font-size:15px;color:var(--lz-fg);padding:10px 0;max-height:110px;outline:none}
+#lz .lz-field textarea:focus-visible{outline:none}
+.lz-field textarea::placeholder{color:var(--lz-muted)}
+.lz-mic{all:unset;cursor:pointer;width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:50%;color:var(--lz-muted)}
+.lz-mic:hover{color:var(--lz-fg)}
+.lz-mic[hidden]{display:none}
+.lz-mic.rec{color:#fff;background:#d23b3b}
+@media (prefers-reduced-motion:no-preference){.lz-mic.rec{animation:lzRec 1.2s ease-in-out infinite}@keyframes lzRec{0%,100%{box-shadow:0 0 0 0 rgba(210,59,59,.5)}50%{box-shadow:0 0 0 7px rgba(210,59,59,0)}}}
+.lz-send{all:unset;cursor:pointer;width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:50%;color:#fff;background:linear-gradient(135deg,var(--lz-navy-2),var(--lz-navy))}
+.lz-send:disabled{opacity:.45;cursor:default}
+.lz-send svg{fill:currentColor;stroke:none;width:22px;height:22px;transform:translateX(-1px)}
+.lz-meta{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--lz-muted);padding:4px 4px 0}
+.lz-meta .count{font-family:var(--f-mono);white-space:nowrap}
+.lz-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
+</head>
+<body>
 
-<header class="top">
-  <div class="top-in">
-    <div class="sign" aria-hidden="true"><span>L</span></div>
-    <div class="brand"><b>LIZZY</b><small>Orientación sobre licencias, multas y trámites de tránsito en Ecuador</small></div>
-    <span class="mode" id="mode" title="Modo de respuesta">Guía de temas</span>
+
+<main class="demo">
+  <div class="kicker">Página de demostración</div>
+  <h1>Trámites de tránsito en Ecuador</h1>
+  <div class="stripe"></div>
+  <p>Esta página solo sirve para mostrar cómo se ve LIZZY dentro de un sitio web. Toca la foto de Lizzy en la esquina inferior derecha para abrir el chat.</p>
+  <p>LIZZY responde con una guía de 16 temas sobre licencias, puntos, multas, recursos, turnos y operadoras de transporte. Puedes escribir o dictar tu pregunta.</p>
+</main>
+
+<!-- ===== Widget LIZZY ===== -->
+<div id="lz">
+  <div class="lz-hello" id="lzHello" hidden role="button" tabindex="0" aria-label="Abrir el chat con Lizzy">
+    <b>¡Hola!</b><span>Soy Lizzy, tu asistente virtual. ¿En qué te puedo ayudar?</span>
+    <button type="button" class="x" id="lzHelloX" aria-label="Cerrar saludo"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
-</header>
-
-<div class="wrap">
-  <aside class="topics" id="topics" aria-label="Temas"></aside>
-  <main class="chat">
-    <div class="log" id="log" aria-live="polite"></div>
-    <div class="bar" id="form" role="form">
-      <label for="q" class="sr" hidden>Tu pregunta</label>
-      <textarea id="q" rows="1" placeholder="Escribe tu pregunta, por ejemplo: ¿cuánto cuesta renovar la licencia?" aria-label="Tu pregunta"></textarea>
-      <button type="button" id="send">Enviar</button>
+  <section class="lz-win" id="lzWin" hidden role="dialog" aria-label="Chat con Lizzy">
+    <header class="lz-head">
+      <div class="pic" aria-hidden="true"></div>
+      <div class="txt"><b>¡Hola, soy Lizzy!</b><small>¿En qué te puedo ayudar?</small><span class="on"><i></i>En línea</span></div>
+      <button type="button" id="lzHome" aria-label="Volver al menú" title="Menú"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
+      <button type="button" id="lzClose" aria-label="Cerrar chat" title="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="lz-log" id="lzLog" aria-live="polite"></div>
+    <div class="lz-bar">
+      <div class="lz-row">
+        <div class="lz-field">
+          <label for="lzQ" class="lz-sr">Escribe tu mensaje</label>
+          <textarea id="lzQ" rows="1" maxlength="500" placeholder="Escribe tu mensaje"></textarea>
+          <button type="button" class="lz-mic" id="lzMic" hidden aria-label="Dictar por voz" title="Dictar por voz"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        </div>
+        <button type="button" class="lz-send" id="lzSend" aria-label="Enviar" disabled><svg viewBox="0 0 24 24"><path d="M3.4 20.4l17.4-7.5a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.1L4 11l9 1-9 1-2 6.3a1 1 0 0 0 1.4 1.1z"/></svg></button>
+      </div>
+      <div class="lz-meta"><span id="lzHint">Orientación no oficial. Confirma en ant.gob.ec</span><span class="count" id="lzCount">0/500</span></div>
     </div>
-    <div class="foot">LIZZY no es un canal oficial de la Agencia Nacional de Tránsito. La información es orientativa; confirma requisitos y valores en ant.gob.ec o gob.ec antes de hacer un trámite.</div>
-  </main>
+  </section>
+  <button type="button" class="lz-launch" id="lzLaunch" aria-label="Abrir el chat con Lizzy" aria-expanded="false"><span class="dot" aria-hidden="true"></span></button>
 </div>
 
 <script>
@@ -250,7 +294,7 @@ ${meter(30)}
  s:["ant","comercioPts"], r:["puntos-recuperar","multas-impugnar","multas-valores"]},
 
 {id:"puntos-recuperar",cat:"lic",t:"Recuperar puntos y licencia suspendida",
- k:["recuperar puntos","recuperacion de puntos","perdi puntos","perdi mis puntos","sin puntos","cero puntos","0 puntos","suspendida","suspension","suspendieron","curso de recuperacion","bonificacion","pocos puntos"],
+ k:["recuperar puntos","recupero mis puntos","recuperar mis puntos","recupero","recuperacion de puntos","perdi puntos","perdi mis puntos","sin puntos","cero puntos","0 puntos","suspendida","suspension","suspendieron","curso de recuperacion","bonificacion","pocos puntos"],
  h:`<p>Hay tres caminos, según tu saldo:</p>
 <ul><li><b>Sin sanciones:</b> la ley prevé una bonificación de puntos por cada año sin infracciones (la prensa reporta hasta 4 puntos al año).</li>
 <li><b>Con 15 puntos o menos:</b> puedes tomar de forma voluntaria un curso de recuperación en un centro autorizado por la ANT.</li>
@@ -384,34 +428,43 @@ function match(q){
   return scored;
 }
 
-/* ===== UI ===== */
+const AVATAR="data:image/jpeg;base64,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";
+
+/* ===== Widget ===== */
 const $=id=>document.getElementById(id);
-const log=$("log"), form=$("form"), q=$("q"), send=$("send"), modeEl=$("mode");
-let ai=null, busy=null, chatLog=[];
+const root=$("lz"), win=$("lzWin"), log=$("lzLog"), q=$("lzQ"), send=$("lzSend"), mic=$("lzMic"),
+      launch=$("lzLaunch"), hello=$("lzHello"), countEl=$("lzCount"), hint=$("lzHint");
+const HINT=hint.textContent;
+[launch, root.querySelector(".lz-head .pic")].forEach(el=>el.style.backgroundImage=`url(${AVATAR})`);
 
 function srcHTML(keys){return `<div class="src">Fuentes: ${keys.map(k=>`<a href="${S[k].u}" target="_blank" rel="noopener">${S[k].l}</a>`).join("")}</div>`}
 
 function add(role, build){
-  const m=document.createElement("div"); m.className="msg "+role;
-  if(role==="bot"){const a=document.createElement("div");a.className="ava";a.textContent="L";a.setAttribute("aria-hidden","true");m.append(a)}
+  const m=document.createElement("div"); m.className="lz-msg "+role;
+  if(role==="bot"){const a=document.createElement("div");a.className="ava";a.style.backgroundImage=`url(${AVATAR})`;a.setAttribute("aria-hidden","true");m.append(a)}
   const b=document.createElement("div"); b.className="bubble"; m.append(b);
   build(b); log.append(m); log.scrollTop=log.scrollHeight; return b;
 }
-function userMsg(text){add("user",b=>{b.textContent=text}); chatLog.push({role:"user",content:text})}
+function userMsg(text){add("user",b=>{b.textContent=text})}
 
-function chipsFor(ids, extraAI){
+/* Pequeña pausa con "escribiendo…" para que la respuesta se sienta natural */
+function reply(fn){
+  const t=add("bot",b=>{b.innerHTML='<div class="typing" aria-label="Lizzy está escribiendo"><i></i><i></i><i></i></div>'}).parentElement;
+  setTimeout(()=>{t.remove(); fn()}, matchMedia("(prefers-reduced-motion:reduce)").matches?0:450);
+}
+
+function chipsFor(ids){
   const c=document.createElement("div"); c.className="chips";
   ids.forEach(id=>{const e=KBI[id]; if(!e) return; const bt=document.createElement("button"); bt.type="button"; bt.className="chip"; bt.textContent=e.t; bt.onclick=()=>ask(e.t,id); c.append(bt)});
-  if(extraAI&&ai){const bt=document.createElement("button");bt.type="button";bt.className="chip ai";bt.textContent="Mi caso es distinto: preguntar con IA";bt.onclick=()=>{q.focus();q.placeholder="Cuéntame tu caso con detalle…"};c.append(bt)}
   return c;
 }
 
 function showEntry(e){
   add("bot",b=>{
     b.innerHTML=`<div class="eyebrow">${CATS[e.cat].name}</div><h3>${e.t}</h3>${e.h}${srcHTML(e.s)}`;
-    b.append(chipsFor(e.r,true));
+    const p=document.createElement("p"); p.style.cssText="margin:10px 0 0;font-size:13px;color:var(--lz-muted)"; p.textContent="Temas relacionados:"; b.append(p);
+    b.append(chipsFor(e.r));
   });
-  chatLog.push({role:"assistant",content:e.t+": "+plain(e.h)});
 }
 
 function showCat(cat){
@@ -423,146 +476,127 @@ function showCat(cat){
 
 function welcome(){
   add("bot",b=>{
-    b.innerHTML=`<h3>Hola, soy LIZZY</h3><p>Te ayudo a entender los trámites de tránsito en Ecuador: licencias, puntos, multas, recursos y operadoras de transporte. Elige un área o escribe tu pregunta con tus palabras.</p>`;
+    b.innerHTML=`<p><b>¡Hola! Soy Lizzy.</b> Te ayudo con tus dudas sobre los trámites de la Agencia Nacional de Tránsito: licencias, puntos, multas, recursos y operadoras de transporte.</p><p>Elige un área o escribe tu pregunta.</p>`;
     const cats=document.createElement("div"); cats.className="cats";
-    Object.entries(CATS).forEach(([k,c])=>{const bt=document.createElement("button");bt.type="button";bt.className="cat";bt.innerHTML=`<b>${c.name}</b><span>${c.desc}</span>`;bt.onclick=()=>{userMsg(c.name);showCat(k)};cats.append(bt)});
+    Object.entries(CATS).forEach(([k,c])=>{const bt=document.createElement("button");bt.type="button";bt.className="cat";bt.innerHTML=`<b>${c.name}</b><span>${c.desc}</span>`;bt.onclick=()=>{userMsg(c.name);reply(()=>showCat(k))};cats.append(bt)});
     b.append(cats);
-    const p=document.createElement("p"); p.style.cssText="margin:8px 0 0;font-size:14px;color:var(--muted)"; p.textContent="Preguntas frecuentes:"; b.append(p);
-    b.append(chipsFor(["lic-renovacion","multas-valores","puntos-recuperar","multas-impugnar","lic-canje","cuenta-propia"]));
+    const p=document.createElement("p"); p.style.cssText="margin:8px 0 0;font-size:13px;color:var(--lz-muted)"; p.textContent="Preguntas frecuentes:"; b.append(p);
+    b.append(chipsFor(["lic-renovacion","multas-valores","puntos-recuperar","multas-impugnar","turnos"]));
   });
 }
 
 function fallback(text){
   const top=match(text).filter(x=>x.s>0).slice(0,3).map(x=>x.e.id);
   add("bot",b=>{
-    b.innerHTML=`<p>No encontré una respuesta exacta para eso en mi guía. ${top.length?"Quizá te sirva alguno de estos temas:":"Prueba con uno de estos temas o reformula tu pregunta con otras palabras."}</p>`;
+    b.innerHTML=`<p>No encontré una respuesta exacta para eso. ${top.length?"Quizá te sirva alguno de estos temas:":"Prueba con uno de estos temas o escribe tu pregunta con otras palabras."}</p>`;
     b.append(chipsFor(top.length?top:["lic-renovacion","multas-valores","turnos","antescucha"]));
-    const n=document.createElement("p");n.style.cssText="margin:10px 0 0;font-size:14px";n.textContent="Para casos particulares escribe a ANTEscucha o llama al 02 382 8890.";b.append(n);
+    const n=document.createElement("p");n.style.cssText="margin:10px 0 0;font-size:13.5px";n.textContent="Para casos particulares escribe a ANTEscucha o llama al 02 382 8890.";b.append(n);
   });
 }
 
-function plain(html){const d=document.createElement("div");d.innerHTML=html.replace(/<li>/g,"\n- ").replace(/<\/(p|h3|div|tr)>/g,"\n");return d.textContent.replace(/\n{2,}/g,"\n").trim()}
-
-/* Formato seguro para texto de IA: escapa y aplica **negrita** y viñetas */
-function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function fmt(t){
-  const lines=esc(t).split(/\n/); let out="",inList=false;
-  for(let l of lines){
-    l=l.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
-    const li=l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);
-    if(li){ if(!inList){out+="<ul>";inList=true} out+=`<li>${li[1]}</li>`; continue }
-    if(inList){out+="</ul>";inList=false}
-    if(l.trim()) out+=`<p>${l.replace(/^#+\s*/,"")}</p>`;
-  }
-  if(inList) out+="</ul>";
-  return out;
-}
-
-const KB_TEXT = () => KB.map(e=>`### ${e.t} [${CATS[e.cat].name}]\n${plain(e.h)}\nFuentes: ${e.s.map(k=>S[k].u).join(" ; ")}`).join("\n\n");
-const RULES = () => `Eres LIZZY, un asistente de orientación ciudadana (no oficial) sobre la Agencia Nacional de Tránsito (ANT) de Ecuador y el tránsito en Ecuador. Responde SIEMPRE en español de Ecuador, con tono cercano y claro, en 60 a 180 palabras.
-Reglas:
-1. Usa como fuente principal la BASE DE CONOCIMIENTO de abajo. Puedes completar con conocimiento general del marco legal ecuatoriano (COIP, LOTTTSV, COA), pero NUNCA inventes valores, plazos, direcciones, teléfonos ni enlaces que no estén en la base.
-2. Si no sabes algo o depende del caso, dilo y remite a los canales oficiales: ant.gob.ec, el catálogo de trámites en gob.ec, ANTEscucha, teléfono 02 382 8890, o la Defensoría Pública para defensa legal gratuita.
-3. En temas jurídicos (impugnaciones, apelaciones, delitos) da orientación general y recomienda asesoría profesional; no garantices resultados.
-4. Si la pregunta no trata de tránsito, transporte o la ANT, explica amablemente que solo puedes orientar sobre esos temas.
-5. Formato: párrafos cortos y viñetas con "- ". Puedes usar **negrita**. Sin títulos ni tablas. No incluyas enlaces.
-6. El salario básico unificado (SBU) 2026 es $${SBU}. Fecha de hoy: noviembre de 2026.
-
-BASE DE CONOCIMIENTO
-${KB_TEXT()}`;
-
-async function askAI(text){
-  const b=add("bot",b=>{b.innerHTML=`<div class="eyebrow">Respuesta con IA · revisa siempre en canales oficiales</div><div class="body"><p class="thinking">Pensando…</p></div>`});
-  const body=b.querySelector(".body");
-  const ctl=new AbortController(); busy=ctl; setBusy(true);
-  const turns=chatLog.slice(-8);
-  while(turns.length&&turns[0].role!=="user") turns.shift();
-  try{
-    const {text,truncated}=await ai.ask(turns,ctl.signal,({text})=>{body.innerHTML=fmt(text)});
-    body.innerHTML=fmt(text)+(truncated?`<p class="thinking">La respuesta quedó incompleta. Pregunta algo más concreto.</p>`:"");
-    chatLog.push({role:"assistant",content:text});
-    const rel=match(chatLog.filter(h=>h.role==="user").slice(-1)[0].content).filter(x=>x.s>0).slice(0,3).map(x=>x.e.id);
-    if(rel.length){const p=document.createElement("p");p.style.cssText="margin:8px 0 0;font-size:13.5px;color:var(--muted)";p.textContent="Fichas relacionadas:";b.append(p,chipsFor(rel))}
-  }catch(e){
-    const msgs={not_granted:"No se permitió usar la IA en esta página. Puedes seguir usando la guía de temas.",sampling_disabled:"La IA no está disponible para esta cuenta. Usa la guía de temas.",rate_limited:"Hay muchas consultas en este momento. Intenta de nuevo en unos minutos.",refused:"No puedo responder esa pregunta. Prueba a formularla de otra manera.",session_expired:"Tu sesión expiró. Vuelve a iniciar sesión para usar la IA.",not_configured:"La IA no está configurada en este equipo (falta la clave de API). Sigue funcionando la guía de temas.",auth:"La clave de API no es válida. Revisa el archivo de configuración. La guía de temas sigue disponible.",offline:"No hay conexión con el servidor de IA. La guía de temas sigue disponible."};
-    if(e&&e.code==="cancelled"){ body.innerHTML=(e.text?fmt(e.text):"")+`<p class="thinking">Respuesta detenida.</p>`; }
-    else{
-      body.innerHTML=(e&&e.text&&e.code!=="refused"?fmt(e.text):"")+`<p>${esc(msgs[e&&e.code]||"No pude obtener una respuesta. Intenta de nuevo o elige un tema de la guía.")}</p>`;
-      if(e&&["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed","not_configured","auth","offline"].includes(e.code)){ai=null;setMode()}
-    }
-    chatLog.pop();
-  }finally{busy=null;setBusy(false);log.scrollTop=log.scrollHeight}
-}
-
-function setBusy(on){send.textContent=on?"Detener":"Enviar";send.classList.toggle("stop",on)}
-function setMode(){modeEl.textContent=ai?"Guía + IA":"Guía de temas";modeEl.classList.toggle("on",!!ai);modeEl.title=ai?(ai.kind==="server"?"IA conectada mediante el servidor local":"IA de Claude disponible en este visor"):"Funciona sin conexión con la guía de temas"}
-
-function ask(text,forcedId){
-  text=text.trim(); if(!text) return;
-  userMsg(text);
+function respond(text,forcedId){
   if(forcedId){showEntry(KBI[forcedId]);return}
   const n=norm(text);
   if(/^(hola|buenas|buenos dias|buenas tardes|buenas noches|hey|saludos)\b/.test(n)&&n.split(" ").length<=3){welcome();return}
   if(/^(gracias|muchas gracias|ok|listo|perfecto)\b/.test(n)&&n.split(" ").length<=3){add("bot",b=>{b.innerHTML="<p>Con gusto. Si tienes otra duda sobre licencias, multas o trámites, aquí estoy.</p>"});return}
   for(const [k,c] of Object.entries(CATS)){ if(n===norm(c.name)||n===k||n===norm(c.name.split(" ")[0])){showCat(k);return} }
   const sc=match(text); const best=sc[0], second=sc[1];
-  const words=n.split(" ").length;
-  // Respuesta de la guía si la coincidencia es clara; si la pregunta es larga o específica, y hay IA, usa IA
-  const clear = best.s>=3 && (best.s-second.s>=1.5 || words<=6);
-  if(clear && !(ai && words>14)){showEntry(best.e);return}
-  if(ai){askAI(text);return}
   if(best.s>=2 || (best.s>=1.5 && best.s>second.s)){showEntry(best.e);return}
   fallback(text);
 }
 
-function submitQ(){ if(busy){busy.abort();return} const t=q.value; q.value=""; autosize();
-  try{ ask(t) }catch(err){ console.error(err); add("bot",b=>{b.innerHTML="<p>Ocurrió un error al procesar tu pregunta. Elige un tema del panel o intenta de nuevo.</p>"}) } }
-send.addEventListener("click",ev=>{ev.preventDefault(); submitQ()});
-q.addEventListener("keydown",ev=>{if((ev.key==="Enter"||ev.keyCode===13)&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault(); submitQ()}});
-function autosize(){q.style.height="auto";q.style.height=Math.min(q.scrollHeight,140)+"px"}
-q.addEventListener("input",autosize);
-
-/* Panel de temas */
-(function(){
-  const t=$("topics"); const wide=matchMedia("(min-width:881px)").matches;
-  Object.entries(CATS).forEach(([k,c],i)=>{
-    const d=document.createElement("details"); d.open=wide;
-    d.innerHTML=`<summary><span class="tag">${c.tag}</span>${c.name}</summary>`;
-    const ul=document.createElement("ul");
-    KB.filter(e=>e.cat===k).forEach(e=>{const li=document.createElement("li");const bt=document.createElement("button");bt.type="button";bt.textContent=e.t;bt.onclick=()=>ask(e.t,e.id);li.append(bt);ul.append(li)});
-    d.append(ul); t.append(d);
-  });
-  const lg=document.createElement("p"); lg.className="legal"; lg.textContent="Valores 2026 con SBU de $482. Tarifas tomadas de las fichas de gob.ec y prensa nacional; pueden cambiar.";
-  t.append(lg);
-})();
-
-welcome();
-/* ===== IA opcional =====
-   1) Si la página se abre desde server.py, usa la API de Claude a través de /api/chat.
-   2) Si se abre dentro del visor de Claude, usa la IA del visor.
-   3) Si no hay ninguna, funciona sin conexión solo con la guía de temas. */
-async function serverAsk(turns,signal,onText){
-  let r;
-  try{ r=await fetch("api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:turns}),signal}); }
-  catch(e){ throw {code: signal.aborted?"cancelled":"offline"}; }
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok||!j.text) throw {code:j.code||"upstream_error"};
-  onText({text:j.text}); return {text:j.text,truncated:!!j.truncated};
+function ask(text,forcedId){
+  text=text.trim(); if(!text) return;
+  userMsg(text);
+  reply(()=>{ try{ respond(text,forcedId) }catch(err){ console.error(err); add("bot",b=>{b.innerHTML="<p>Ocurrió un error al procesar tu pregunta. Intenta de nuevo o vuelve al menú.</p>"}) } });
 }
-(async function detectAI(){
-  if(/^https?:$/.test(location.protocol)){
-    try{
-      const r=await fetch("api/health",{cache:"no-store"});
-      if(r.ok){const j=await r.json(); if(j&&j.ai){ai={kind:"server",ask:serverAsk};setMode();return}}
-    }catch(e){}
+
+/* Campo de texto */
+function refresh(){ q.style.height="auto"; q.style.height=Math.min(q.scrollHeight,110)+"px"; countEl.textContent=`${q.value.length}/500`; send.disabled=!q.value.trim(); }
+function submitQ(){ if(listening) stopVoice(); const t=q.value; q.value=""; refresh(); ask(t); }
+send.addEventListener("click",ev=>{ev.preventDefault(); submitQ()});
+q.addEventListener("keydown",ev=>{if((ev.key==="Enter"||ev.keyCode===13)&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault(); if(q.value.trim()) submitQ()}});
+q.addEventListener("input",refresh);
+
+/* Abrir y cerrar */
+let started=false, helloTimer=null;
+function openChat(){
+  clearTimeout(helloTimer); hello.hidden=true; win.hidden=false; root.classList.add("open");
+  launch.setAttribute("aria-expanded","true"); launch.setAttribute("aria-label","Cerrar el chat con Lizzy");
+  if(!started){started=true; welcome()}
+  setTimeout(()=>q.focus(),50);
+}
+function closeChat(){
+  if(listening) stopVoice();
+  win.hidden=true; root.classList.remove("open");
+  launch.setAttribute("aria-expanded","false"); launch.setAttribute("aria-label","Abrir el chat con Lizzy"); launch.focus();
+}
+launch.addEventListener("click",()=>win.hidden?openChat():closeChat());
+$("lzClose").addEventListener("click",closeChat);
+$("lzHome").addEventListener("click",()=>{userMsg("Menú principal"); reply(welcome)});
+hello.addEventListener("click",ev=>{ if(ev.target.closest(".x")) return; openChat() });
+hello.addEventListener("keydown",ev=>{ if(ev.key==="Enter"||ev.key===" "){ev.preventDefault(); openChat()} });
+$("lzHelloX").addEventListener("click",ev=>{ev.stopPropagation(); hello.hidden=true});
+document.addEventListener("keydown",ev=>{ if(ev.key==="Escape"&&!win.hidden) closeChat() });
+helloTimer=setTimeout(()=>{ if(win.hidden) hello.hidden=false }, 1200);
+
+/* ===== Dictado por voz =====
+   En el visor de Claude usa su dictado; en un navegador normal usa el reconocimiento de voz
+   del navegador (Chrome y Edge). Si ninguno existe, el micrófono no se muestra. */
+let listening=false, dict=null, rec=null, base="";
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function setListening(on){
+  listening=on; mic.classList.toggle("rec",on);
+  mic.setAttribute("aria-label",on?"Detener dictado":"Dictar por voz"); mic.title=on?"Detener dictado":"Dictar por voz";
+  q.placeholder=on?"Te escucho…":"Escribe tu mensaje";
+  if(!on) hint.textContent=HINT;
+}
+function voiceNote(t){hint.textContent=t; setTimeout(()=>{ if(!listening) hint.textContent=HINT },5000)}
+function putText(t){ q.value=(base+t).slice(0,500); refresh(); }
+function stopVoice(){ if(dict) dict.stop().catch(()=>{}); else if(rec) try{rec.stop()}catch(e){} setListening(false); }
+
+mic.addEventListener("click",()=>{
+  if(listening){stopVoice(); return}
+  base=q.value?q.value.replace(/\s*$/," "):"";
+  if(dict){
+    dict.start({language:"es"}).catch(e=>{
+      setListening(false);
+      const m={not_granted:"El micrófono está bloqueado para esta página.",unavailable:"El dictado no está disponible aquí.",rate_limited:"El dictado está ocupado. Intenta en un momento."};
+      if(e&&e.code==="unavailable") mic.hidden=true;
+      if(e&&e.code!=="stopped"&&e.code!=="dismissed") voiceNote(m[e.code]||"No se pudo usar el micrófono.");
+    });
+    return;
   }
+  if(SR){
+    rec=new SR(); rec.lang="es-EC"; rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
+    rec.onresult=ev=>{ let t=""; for(let i=0;i<ev.results.length;i++) t+=ev.results[i][0].transcript; putText(t.trim()); };
+    rec.onerror=ev=>{ const m={"not-allowed":"Permite el uso del micrófono en tu navegador para dictar.","service-not-allowed":"Permite el uso del micrófono en tu navegador para dictar.","no-speech":"No escuché nada. Toca el micrófono e intenta de nuevo.","network":"El dictado necesita conexión a internet."}; voiceNote(m[ev.error]||"No se pudo usar el micrófono."); };
+    rec.onend=()=>{ setListening(false); rec=null; q.focus(); };
+    try{ rec.start(); setListening(true); hint.textContent="Habla ahora. Toca el micrófono para terminar."; }catch(e){ setListening(false); voiceNote("No se pudo usar el micrófono."); }
+  }
+});
+
+(async function initVoice(){
   try{
     if(window.claude&&typeof claude.use==="function"){
-      const s=await claude.use("sample");
-      if(s){ai={kind:"claude",ask:(turns,signal,onText)=>s([{role:"user",content:RULES()},...turns],{cache:false,signal,onText})};setMode()}
+      dict=await claude.use("dictation");
+      if(dict){
+        let partial="";
+        dict.onFinal(({text})=>{ base=(base+text).replace(/^\s+/,""); partial=""; putText("") });
+        dict.onPartial(({text})=>{ partial=text; putText(text?(base&&!/\s$/.test(base)?" ":"")+text:"") });
+        dict.onState(({state,reason})=>{
+          setListening(state!=="idle");
+          if(state==="listening") hint.textContent="Habla ahora. Toca el micrófono para terminar.";
+          if(state==="idle"&&reason==="unavailable") mic.hidden=true;
+          if(state==="idle"&&reason==="not_granted") voiceNote("El micrófono está bloqueado para esta página.");
+        });
+        mic.hidden=false; return;
+      }
     }
-  }catch(e){}
+  }catch(e){ dict=null }
+  if(SR) mic.hidden=false;
 })();
+refresh();
 </script>
 
 </body>

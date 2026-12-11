@@ -1,1 +1,0 @@
-Pega aqui tu clave de API de Claude (empieza con sk-ant-), en una sola linea, y guarda este archivo como clave_api.txt
